@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FourierLab — Signal Processing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   FOURIERLAB  —  Industrial Signal Lab Design System
+   Fonts: Barlow Condensed (display) + IBM Plex Mono (code)
+═══════════════════════════════════════════════════════ */
+:root {
+  --bg:          #0a0b0f;
+  --bg2:         #0f1117;
+  --bg3:         #161924;
+  --bg4:         #1d2133;
+  --border:      #252a3e;
+  --border-hi:   #363d5a;
+  --text:        #e8eaf6;
+  --text-dim:    #8891b8;
+  --text-xs:     #4a5278;
+  --cyan:        #00f0ff;
+  --cyan-dim:    #0097b2;
+  --cyan-glow:   rgba(0,240,255,.12);
+  --orange:      #ff6b2b;
+  --orange-dim:  #c44e1a;
+  --green:       #00e676;
+  --red:         #ff3d57;
+  --violet:      #c084fc;
+  --yellow:      #ffd740;
+  --r:           5px;
+  --r-lg:        9px;
+  --tr:          140ms ease;
+  --mono:        'IBM Plex Mono', monospace;
+  --disp:        'Barlow Condensed', sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0 }
+html { font-size:13px }
+body {
+  background:var(--bg); color:var(--text);
+  font-family:var(--mono); min-height:100vh; overflow-x:hidden;
+}
+::-webkit-scrollbar { width:5px; height:5px }
+::-webkit-scrollbar-track { background:var(--bg2) }
+::-webkit-scrollbar-thumb { background:var(--border-hi); border-radius:99px }
+
+/* ── Topbar ─────────────────────────────────────────── */
+.topbar {
+  position:sticky; top:0; z-index:200; height:50px;
+  display:flex; align-items:center; gap:20px; padding:0 18px;
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  box-shadow:0 2px 24px rgba(0,0,0,.5);
+}
+.brand {
+  display:flex; align-items:baseline; gap:9px; flex-shrink:0;
+  font-family:var(--disp); letter-spacing:-0.5px;
+}
+.brand-mark {
+  font-size:22px; font-weight:800; color:var(--cyan);
+  text-shadow:0 0 14px var(--cyan); line-height:1;
+}
+.brand-name { font-size:20px; font-weight:700; color:#fff }
+.brand-sep  { color:var(--border-hi) }
+.brand-sub  { font-size:11px; font-weight:500; color:var(--text-xs);
+              letter-spacing:2px; text-transform:uppercase; margin-left:2px }
+
+.mode-switch {
+  display:flex; gap:2px; padding:3px;
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r);
+  margin-left:auto;
+}
+.mode-btn {
+  display:flex; align-items:center; gap:5px; padding:5px 16px;
+  border:none; border-radius:calc(var(--r) - 2px); cursor:pointer;
+  font-family:var(--disp); font-size:14px; font-weight:600;
+  letter-spacing:.5px; color:var(--text-dim);
+  background:transparent; transition:var(--tr);
+}
+.mode-btn:hover { color:var(--text); background:var(--bg4) }
+.mode-btn.active { background:var(--cyan); color:var(--bg); font-weight:700 }
+.mode-btn .icon { font-size:16px }
+
+.topbar-actions { display:flex; gap:6px }
+.icon-btn {
+  width:32px; height:32px; display:grid; place-items:center;
+  border:1px solid var(--border); border-radius:var(--r);
+  background:transparent; color:var(--text-dim); cursor:pointer;
+  font-size:15px; transition:var(--tr);
+}
+.icon-btn:hover { border-color:var(--cyan); color:var(--cyan) }
+
+/* ── Settings Drawer ────────────────────────────────── */
+.drawer {
+  position:fixed; top:50px; right:0; z-index:300;
+  width:300px; background:var(--bg2);
+  border-left:1px solid var(--border); border-bottom:1px solid var(--border);
+  border-bottom-left-radius:var(--r-lg); padding:16px;
+  transform:translateX(105%); transition:transform 250ms ease;
+}
+.drawer.open { transform:translateX(0) }
+.drawer-hdr {
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--disp); font-size:15px; font-weight:700;
+  color:var(--cyan); margin-bottom:14px; padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+}
+.drawer-hdr button { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:16px }
+.srow {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 0; border-bottom:1px solid var(--border);
+  font-size:11px;
+}
+.srow label:first-child { flex:1; color:var(--text-dim) }
+.sval { font-size:11px; color:var(--cyan); min-width:50px; text-align:right }
+
+/* ── Help Modal ─────────────────────────────────────── */
+.modal-bg {
+  display:none; position:fixed; inset:0; z-index:400;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(5px);
+  place-items:center;
+}
+.modal-bg.open { display:grid }
+.modal-card {
+  background:var(--bg2); border:1px solid var(--border-hi);
+  border-radius:var(--r-lg); padding:28px; max-width:520px; width:92%;
+  position:relative;
+}
+.modal-card h2 { font-family:var(--disp); font-size:24px; font-weight:800; color:var(--cyan); margin-bottom:18px }
+.modal-close { position:absolute; top:14px; right:14px; background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:18px }
+.help-section { margin-bottom:16px }
+.help-section h3 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--text-xs); margin-bottom:7px }
+.help-section ul { padding-left:16px }
+.help-section li { font-size:11px; color:var(--text); line-height:1.8 }
+
+/* ── Toggle ─────────────────────────────────────────── */
+.toggle { position:relative; display:inline-block; width:36px; height:19px; flex-shrink:0 }
+.toggle input { opacity:0; width:0; height:0 }
+.tslider {
+  position:absolute; inset:0; cursor:pointer;
+  background:var(--bg4); border:1px solid var(--border);
+  border-radius:99px; transition:.2s;
+}
+.tslider::before {
+  content:''; position:absolute; width:13px; height:13px;
+  left:2px; bottom:2px; background:var(--text-xs);
+  border-radius:50%; transition:.2s;
+}
+.toggle input:checked + .tslider { background:var(--cyan); border-color:var(--cyan) }
+.toggle input:checked + .tslider::before { transform:translateX(17px); background:var(--bg) }
+
+/* ── Shared Form Controls ───────────────────────────── */
+select, .sel-sm, .sel-lg, .num-in {
+  background:var(--bg3); border:1px solid var(--border);
+  color:var(--text); border-radius:var(--r);
+  font-family:var(--mono); cursor:pointer;
+  transition:border-color var(--tr);
+}
+select:focus, .sel-sm:focus, .sel-lg:focus { outline:none; border-color:var(--cyan) }
+.sel-sm { padding:3px 7px; font-size:11px }
+.sel-lg { padding:6px 11px; font-size:12px; min-width:210px }
+.num-in { padding:4px 7px; font-size:12px; width:58px; text-align:center }
+
+.seg { display:flex; gap:2px; padding:2px;
+       background:var(--bg3); border:1px solid var(--border); border-radius:var(--r) }
+.seg-btn {
+  padding:4px 11px; font-size:11px; font-family:var(--mono);
+  border:none; border-radius:calc(var(--r) - 2px);
+  background:transparent; color:var(--text-dim); cursor:pointer;
+  transition:var(--tr); white-space:nowrap;
+}
+.seg-btn:hover { color:var(--text); background:var(--bg4) }
+.seg-btn.on { background:var(--cyan); color:var(--bg); font-weight:600 }
+.seg.sm .seg-btn { padding:3px 7px; font-size:10px }
+
+.btn-prim {
+  padding:7px 18px; font-family:var(--mono); font-size:12px; font-weight:600;
+  background:var(--cyan); color:var(--bg); border:none;
+  border-radius:var(--r); cursor:pointer; transition:var(--tr); white-space:nowrap;
+}
+.btn-prim:hover { background:#33f5ff; box-shadow:0 0 18px var(--cyan-glow) }
+.btn-ghost {
+  padding:7px 18px; font-family:var(--mono); font-size:12px;
+  background:transparent; color:var(--text-dim);
+  border:1px solid var(--border); border-radius:var(--r);
+  cursor:pointer; transition:var(--tr);
+}
+.btn-ghost:hover { border-color:var(--border-hi); color:var(--text) }
+.tlabel { display:flex; align-items:center; gap:7px; font-size:11px; color:var(--text-dim); cursor:pointer }
+.tlabel input { accent-color:var(--cyan) }
+
+/* ── App layout ─────────────────────────────────────── */
+.app-main { padding:14px 18px 40px }
+.app-main.hidden { display:none !important }
+.toolbar {
+  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  padding:10px 15px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:12px;
+}
+.tgroup { display:flex; align-items:center; gap:7px }
+.tlbl { font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+        color:var(--text-xs); white-space:nowrap }
+
+/* ── Progress ───────────────────────────────────────── */
+.prog-wrap {
+  display:none; align-items:center; gap:10px;
+  padding:8px 14px; background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--r); margin-bottom:12px;
+}
+.prog-wrap.active { display:flex }
+.prog-bar {
+  flex:1; height:3px; background:linear-gradient(90deg,var(--cyan),var(--violet));
+  border-radius:99px; width:0%; transition:width 200ms;
+}
+.prog-lbl { font-size:11px; color:var(--cyan); white-space:nowrap }
+.cancel-btn {
+  padding:3px 10px; font-size:11px; font-family:var(--mono);
+  background:transparent; border:1px solid var(--red);
+  color:var(--red); border-radius:var(--r); cursor:pointer; transition:var(--tr);
+}
+.cancel-btn:hover { background:var(--red); color:#fff }
+
+/* ════════════════════════════════════════════════════
+   PART A — MIXER
+════════════════════════════════════════════════════ */
+.vp-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px;
+}
+.vp-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-lg);
+  overflow:hidden; display:flex; flex-direction:column;
+  transition:border-color var(--tr);
+}
+.vp-card:hover { border-color:var(--border-hi) }
+.vp-hdr {
+  display:flex; align-items:center; gap:6px; padding:7px 9px;
+  border-bottom:1px solid var(--border); background:var(--bg3);
+}
+.vp-title { font-family:var(--disp); font-size:13px; font-weight:700; flex:1 }
+.vp-displays { display:grid; grid-template-columns:1fr 1fr; gap:1px; flex:1 }
+.vp-display {
+  position:relative; aspect-ratio:1; background:var(--bg); overflow:hidden; cursor:crosshair;
+}
+.vp-img { cursor:default }
+.vp-img:hover .bchint { opacity:1 }
+.bchint {
+  position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,.75); color:var(--cyan); font-size:9px;
+  padding:2px 6px; border-radius:99px; opacity:0; transition:opacity .2s;
+  pointer-events:none; white-space:nowrap;
+}
+.vp-display canvas { width:100%; height:100%; display:block; object-fit:contain }
+.vp-ph {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:5px; pointer-events:none;
+}
+.vp-ph .phi { font-size:22px; color:var(--border-hi) }
+.vp-ph span  { font-size:9px; color:var(--text-xs); text-align:center }
+.ft-overlay { position:absolute; inset:0; pointer-events:all }
+.rcanvas { width:100%; height:100%; display:block; cursor:crosshair }
+.vp-ctrl { padding:8px 9px; border-top:1px solid var(--border); background:var(--bg3) }
+.slider-row { display:flex; align-items:center; gap:7px; margin-bottom:5px }
+.slider-row label { font-size:10px; color:var(--text-dim); min-width:65px; white-space:nowrap }
+input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer }
+.sv { font-size:10px; color:var(--cyan); min-width:30px; text-align:right }
+.region-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.region-row .tlbl { font-size:9px }
+
+.comp-mode-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:8px 13px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r); margin-bottom:12px;
+}
+.comp-labels { display:flex; gap:14px; font-size:10px }
+.comp-label-a { color:var(--cyan) }
+.comp-label-b { color:var(--violet) }
+
+.out-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.out-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); overflow:hidden;
+}
+.out-card.active-port { border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) }
+.out-hdr {
+  display:flex; align-items:center; gap:7px; padding:7px 12px;
+  background:var(--bg3); border-bottom:1px solid var(--border);
+}
+.out-badge {
+  font-size:10px; font-weight:700; padding:2px 8px;
+  background:var(--cyan); color:var(--bg); border-radius:99px; letter-spacing:1px;
+  font-family:var(--disp);
+}
+.out-badge.b2 { background:var(--orange) }
+.out-title { flex:1; font-family:var(--disp); font-size:13px; font-weight:700 }
+.out-display { position:relative; aspect-ratio:2/1; background:var(--bg); overflow:hidden }
+.out-display canvas { width:100%; height:100%; display:block; object-fit:contain }
+
+/* ════════════════════════════════════════════════════
+   PART B — EMPHASIZER
+════════════════════════════════════════════════════ */
+.emp-toolbar { flex-wrap:wrap; margin-bottom:10px }
+.domain-toggle { padding:5px 9px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r) }
+
+.params-panel {
+  display:flex; flex-wrap:wrap; gap:7px;
+  padding:10px 13px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:12px; min-height:56px;
+  align-items:flex-start;
+}
+.pgroup { display:flex; flex-direction:column; gap:7px; flex:1; min-width:260px }
+.pgroup.hidden { display:none }
+.prow { display:flex; align-items:center; gap:9px; font-size:11px; color:var(--text-dim) }
+.prow label { min-width:145px; color:var(--text-dim) }
+.pval { font-size:11px; color:var(--cyan); min-width:44px; text-align:right; font-family:var(--mono) }
+.pnote { font-size:10px; color:var(--text-xs); font-style:italic; margin-top:2px }
+
+.emp-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.emp-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden }
+.emp-card-hdr {
+  display:flex; align-items:center; gap:7px; padding:7px 11px;
+  background:var(--bg3); border-bottom:1px solid var(--border);
+}
+.emp-card-title { flex:1; font-family:var(--disp); font-size:13px; font-weight:700 }
+.dtag {
+  font-size:9px; font-weight:700; padding:2px 8px; border-radius:99px; letter-spacing:1px;
+  font-family:var(--disp);
+}
+.dtag.sp { background:rgba(0,230,118,.12); color:var(--green); border:1px solid rgba(0,230,118,.25) }
+.dtag.fr { background:rgba(192,132,252,.12); color:var(--violet); border:1px solid rgba(192,132,252,.25) }
+.open-btn {
+  background:none; border:1px solid var(--border); color:var(--text-dim);
+  width:24px; height:24px; border-radius:var(--r); cursor:pointer; font-size:14px;
+  display:grid; place-items:center; transition:var(--tr);
+}
+.open-btn:hover { border-color:var(--cyan); color:var(--cyan) }
+.emp-display {
+  position:relative; aspect-ratio:1; background:var(--bg); overflow:hidden; cursor:crosshair;
+}
+.emp-display canvas { width:100%; height:100%; display:block; object-fit:contain }
+.emp-display.dragging { cursor:grabbing }
+
+/* ── Toast ──────────────────────────────────────────── */
+.toast-wrap {
+  position:fixed; bottom:22px; right:22px; z-index:600;
+  display:flex; flex-direction:column-reverse; gap:7px;
+}
+.toast {
+  padding:10px 16px; border-radius:var(--r);
+  background:var(--bg3); border:1px solid var(--border-hi);
+  font-size:12px; color:var(--text);
+  box-shadow:0 4px 22px rgba(0,0,0,.45);
+  animation:slideIn .18s ease;
+  display:flex; align-items:center; gap:7px; max-width:310px;
+}
+.toast.ok  { border-color:var(--green) }
+.toast.err { border-color:var(--red) }
+.toast.inf { border-color:var(--cyan) }
+.tdot { width:5px; height:5px; border-radius:50%; flex-shrink:0 }
+.toast.ok  .tdot { background:var(--green) }
+.toast.err .tdot { background:var(--red) }
+.toast.inf .tdot { background:var(--cyan) }
+@keyframes slideIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width:1350px) { .vp-grid { grid-template-columns:repeat(2,1fr) } }
+@media (max-width:860px)  {
+  .vp-grid   { grid-template-columns:1fr }
+  .out-grid  { grid-template-columns:1fr }
+  .emp-grid  { grid-template-columns:1fr }
+}
+.hidden { display:none !important }
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">⟁</span>
+    <span class="brand-name">FOURIERLAB</span>
+    <span class="brand-sep">|</span>
+    <span class="brand-sub">Signal Processing Studio</span>
+  </div>
+  <nav class="mode-switch">
+    <button class="mode-btn active" data-mode="mixer" onclick="switchMode('mixer')">
+      <span class="icon">⊗</span> FT Mixer
+    </button>
+    <button class="mode-btn" data-mode="emphasizer" onclick="switchMode('emphasizer')">
+      <span class="icon">◈</span> FT Emphasizer
+    </button>
+  </nav>
+  <div class="topbar-actions">
+    <button class="icon-btn" title="Settings" onclick="toggleSettings()">⚙</button>
+    <button class="icon-btn" title="Help"     onclick="toggleHelp()">?</button>
+  </div>
+</header>
+
+<!-- ══ SETTINGS DRAWER ════════════════════════════════════ -->
+<aside class="drawer" id="settingsDrawer">
+  <div class="drawer-hdr">
+    <span>Settings</span>
+    <button onclick="toggleSettings()">✕</button>
+  </div>
+  <div class="srow">
+    <label>Simulate Bottleneck</label>
+    <label class="toggle"><input type="checkbox" id="slowMode" onchange="Backend.setSlowMode(this.checked)"><span class="tslider"></span></label>
+  </div>
+  <div class="srow">
+    <label>Bottleneck Delay</label>
+    <input type="range" min="500" max="15000" value="3000" step="500"
+           oninput="document.getElementById('delayVal').textContent=this.value+'ms'; Backend.setDelay(+this.value)">
+    <span class="sval" id="delayVal">3000ms</span>
+  </div>
+  <div class="srow">
+    <label>Default Resize Policy</label>
+    <select class="sel-sm" id="defResize" onchange="MixerState.resizePolicy=this.value">
+      <option value="smallest">Smallest Image</option>
+      <option value="largest">Largest Image</option>
+      <option value="fixed">Fixed 512×512</option>
+    </select>
+  </div>
+  <div class="srow">
+    <label>Keep Aspect Ratio</label>
+    <label class="toggle"><input type="checkbox" id="keepAspect" checked onchange="MixerState.keepAspect=this.checked"><span class="tslider"></span></label>
+  </div>
+</aside>
+
+<!-- ══ HELP MODAL ════════════════════════════════════════ -->
+<div class="modal-bg" id="helpModal" onclick="toggleHelp()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="toggleHelp()">✕</button>
+    <h2>Quick Guide</h2>
+    <div class="help-section">
+      <h3>FT Mixer (Part A)</h3>
+      <ul>
+        <li>Double-click any image slot to open an image</li>
+        <li>Dropdown per slot selects displayed FT component (Magnitude / Phase / Real / Imaginary)</li>
+        <li>Drag sliders to adjust per-image FT weights</li>
+        <li>Select Inner / Outer region; resize with slider</li>
+        <li>Choose Mix Components As: Magnitude+Phase or Real+Imaginary</li>
+        <li>Pick output port (Out 1 / Out 2) then click ▶ Mix</li>
+        <li>Drag ↕ brightness, ↔ contrast on any image viewport</li>
+        <li>Enable "Simulate Bottleneck" in Settings to test thread cancellation</li>
+      </ul>
+    </div>
+    <div class="help-section">
+      <h3>FT Emphasizer (Part B)</h3>
+      <ul>
+        <li>Double-click the Spatial Original panel to open an image</li>
+        <li>Choose one of the 10 actions from the Action dropdown</li>
+        <li>Adjust parameters; click ▶ Apply to see results in all four panels</li>
+        <li>Toggle "Apply on Frequency Domain" to operate in the freq domain</li>
+        <li>FT Repeat applies FFT n additional times on top of any action</li>
+        <li>Each panel's dropdown switches displayed component independently</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     PART A — MIXER
+════════════════════════════════════════════════════════ -->
+<main class="app-main" id="modeMixer">
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlbl">Resize Policy</span>
+      <select class="sel-sm" id="resizePolicy" onchange="MixerState.resizePolicy=this.value">
+        <option value="smallest">Smallest</option>
+        <option value="largest">Largest</option>
+        <option value="fixed">Fixed 512px</option>
+      </select>
+      <label class="tlabel"><input type="checkbox" id="aspectToggle" checked onchange="MixerState.keepAspect=this.checked"> Aspect</label>
+    </div>
+    <div class="tgroup">
+      <span class="tlbl">Output Port</span>
+      <div class="seg">
+        <button class="seg-btn on" data-port="1" onclick="setPort(1,this)">Out 1</button>
+        <button class="seg-btn"   data-port="2" onclick="setPort(2,this)">Out 2</button>
+      </div>
+    </div>
+    <div class="tgroup">
+      <button class="btn-prim" onclick="Mixer.mix()"><span id="mixLabel">▶ Mix &amp; Apply</span></button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-bar" id="progBar"></div>
+    <span class="prog-lbl">Computing IFFT…</span>
+    <button class="cancel-btn" onclick="Mixer.cancel()">Cancel</button>
+  </div>
+
+  <!-- 4 Input Viewports -->
+  <section class="vp-grid" id="vpGrid"></section>
+
+  <!-- Component Mode Bar -->
+  <div class="comp-mode-bar">
+    <span class="tlbl">Mix As:</span>
+    <div class="seg">
+      <button class="seg-btn on" onclick="MixerState.componentMode='mag_phase'; selectSeg(this)">Magnitude + Phase</button>
+      <button class="seg-btn"   onclick="MixerState.componentMode='real_imag'; selectSeg(this)">Real + Imaginary</button>
+    </div>
+    <div class="comp-labels">
+      <span class="comp-label-a">⬛ Magnitude weights</span>
+      <span class="comp-label-b">⬜ Phase: same weights</span>
+    </div>
+  </div>
+
+  <!-- Output Viewports -->
+  <section class="out-grid">
+    <div class="out-card active-port" id="outCard1">
+      <div class="out-hdr">
+        <span class="out-badge">OUT 1</span>
+        <span class="out-title">Mixer Output</span>
+        <select class="sel-sm" onchange="Mixer.updateOutput(1,this.value)">
+          <option value="result">Result Image</option>
+          <option value="magnitude">FT Magnitude</option>
+          <option value="phase">FT Phase</option>
+          <option value="real">FT Real</option>
+          <option value="imaginary">FT Imaginary</option>
+        </select>
+      </div>
+      <div class="out-display" id="outDisp1">
+        <canvas id="out-canvas-1"></canvas>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Output will appear here</span></div>
+      </div>
+    </div>
+    <div class="out-card" id="outCard2">
+      <div class="out-hdr">
+        <span class="out-badge b2">OUT 2</span>
+        <span class="out-title">Mixer Output</span>
+        <select class="sel-sm" onchange="Mixer.updateOutput(2,this.value)">
+          <option value="result">Result Image</option>
+          <option value="magnitude">FT Magnitude</option>
+          <option value="phase">FT Phase</option>
+          <option value="real">FT Real</option>
+          <option value="imaginary">FT Imaginary</option>
+        </select>
+      </div>
+      <div class="out-display" id="outDisp2">
+        <canvas id="out-canvas-2"></canvas>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Output will appear here</span></div>
+      </div>
+    </div>
+  </section>
+
+  <input type="file" id="mixerFile" accept="image/*" style="display:none" onchange="Mixer.onFile(event)">
+</main>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PART B — EMPHASIZER
+════════════════════════════════════════════════════════ -->
+<main class="app-main hidden" id="modeEmphasizer">
+
+  <!-- Action Toolbar -->
+  <div class="toolbar emp-toolbar">
+    <div class="tgroup">
+      <span class="tlbl">Action</span>
+      <select class="sel-lg" id="empAction" onchange="Emp.onAction(this.value)">
+        <optgroup label="Spatial / Geometric">
+          <option value="shift">1. Shift Image</option>
+          <option value="stretch">3. Stretch Image</option>
+          <option value="mirror">4. Mirror / Symmetry</option>
+          <option value="even_odd">5. Make Even / Odd</option>
+          <option value="rotate">6. Rotate Image</option>
+        </optgroup>
+        <optgroup label="Signal Operations">
+          <option value="complex_exp">2. Multiply by Complex Exponential</option>
+          <option value="differentiate">7. Differentiate</option>
+          <option value="integrate">8. Integrate</option>
+        </optgroup>
+        <optgroup label="Windowing">
+          <option value="window">9. Apply 2D Window</option>
+        </optgroup>
+        <optgroup label="Fourier">
+          <option value="ft_repeat">10. Repeated Fourier Transform</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="tgroup">
+      <label class="tlabel domain-toggle">
+        <input type="checkbox" id="domainToggle" onchange="Emp.setDomain(this.checked)">
+        <span>Apply on Frequency Domain</span>
+      </label>
+    </div>
+    <div class="tgroup">
+      <span class="tlbl">FT Repeat</span>
+      <input type="number" id="ftRepeat" min="1" max="8" value="1" class="num-in" onchange="Emp.ftRepeat=+this.value">
+      <span class="tlbl">×</span>
+    </div>
+    <div class="tgroup">
+      <button class="btn-prim" onclick="Emp.apply()">▶ Apply</button>
+      <button class="btn-ghost" onclick="Emp.reset()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Dynamic Params Panel -->
+  <div class="params-panel" id="paramsPanel">
+
+    <!-- Shift -->
+    <div class="pgroup" id="pg-shift">
+      <div class="prow">
+        <label>Horizontal Shift (px)</label>
+        <input type="range" min="-256" max="256" value="0" id="shiftX"
+               oninput="document.getElementById('shiftXv').textContent=this.value; Emp.p.shiftX=+this.value">
+        <span class="pval" id="shiftXv">0</span>
+      </div>
+      <div class="prow">
+        <label>Vertical Shift (px)</label>
+        <input type="range" min="-256" max="256" value="0" id="shiftY"
+               oninput="document.getElementById('shiftYv').textContent=this.value; Emp.p.shiftY=+this.value">
+        <span class="pval" id="shiftYv">0</span>
+      </div>
+    </div>
+
+    <!-- Complex Exp -->
+    <div class="pgroup hidden" id="pg-complex_exp">
+      <div class="prow">
+        <label>Frequency u₀</label>
+        <input type="range" min="-128" max="128" value="0" id="cexpU"
+               oninput="document.getElementById('cexpUv').textContent=this.value; Emp.p.cexpU=+this.value">
+        <span class="pval" id="cexpUv">0</span>
+      </div>
+      <div class="prow">
+        <label>Frequency v₀</label>
+        <input type="range" min="-128" max="128" value="0" id="cexpV"
+               oninput="document.getElementById('cexpVv').textContent=this.value; Emp.p.cexpV=+this.value">
+        <span class="pval" id="cexpVv">0</span>
+      </div>
+      <div class="pnote">e^(j·2π·(u₀x/W + v₀y/H)) — shifts FT spectrum</div>
+    </div>
+
+    <!-- Stretch -->
+    <div class="pgroup hidden" id="pg-stretch">
+      <div class="prow">
+        <label>Horizontal Factor</label>
+        <input type="range" min="0.1" max="5" step="0.1" value="1" id="stretchX"
+               oninput="document.getElementById('stretchXv').textContent=(+this.value).toFixed(1)+'×'; Emp.p.stretchX=+this.value">
+        <span class="pval" id="stretchXv">1.0×</span>
+      </div>
+      <div class="prow">
+        <label>Vertical Factor</label>
+        <input type="range" min="0.1" max="5" step="0.1" value="1" id="stretchY"
+               oninput="document.getElementById('stretchYv').textContent=(+this.value).toFixed(1)+'×'; Emp.p.stretchY=+this.value">
+        <span class="pval" id="stretchYv">1.0×</span>
+      </div>
+    </div>
+
+    <!-- Mirror -->
+    <div class="pgroup hidden" id="pg-mirror">
+      <div class="prow">
+        <label>Mirror Axis</label>
+        <div class="seg">
+          <button class="seg-btn on" onclick="Emp.p.mirrorAxis='horizontal'; selectSeg(this)">Horizontal</button>
+          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='vertical';   selectSeg(this)">Vertical</button>
+          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='both';       selectSeg(this)">Both</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Even/Odd -->
+    <div class="pgroup hidden" id="pg-even_odd">
+      <div class="prow">
+        <label>Symmetry Type</label>
+        <div class="seg">
+          <button class="seg-btn on" onclick="Emp.p.symmetry='even'; selectSeg(this)">Even  f(x)=f(–x)</button>
+          <button class="seg-btn"   onclick="Emp.p.symmetry='odd';  selectSeg(this)">Odd   f(x)=–f(–x)</button>
+        </div>
+      </div>
+      <div class="pnote">Even → purely real FT; Odd → purely imaginary FT</div>
+    </div>
+
+    <!-- Rotate -->
+    <div class="pgroup hidden" id="pg-rotate">
+      <div class="prow">
+        <label>Rotation Angle (CCW)</label>
+        <input type="range" min="0" max="360" value="0" id="rotateAngle"
+               oninput="document.getElementById('rotateV').textContent=this.value+'°'; Emp.p.rotateAngle=+this.value">
+        <span class="pval" id="rotateV">0°</span>
+      </div>
+      <div class="prow">
+        <label>Expand Canvas</label>
+        <label class="toggle"><input type="checkbox" id="rotExpand" checked onchange="Emp.p.expandCanvas=this.checked"><span class="tslider"></span></label>
+      </div>
+    </div>
+
+    <!-- Differentiate -->
+    <div class="pgroup hidden" id="pg-differentiate">
+      <div class="prow">
+        <label>Direction</label>
+        <div class="seg">
+          <button class="seg-btn on" onclick="Emp.p.diffDir='x';    selectSeg(this)">X (Horizontal)</button>
+          <button class="seg-btn"   onclick="Emp.p.diffDir='y';    selectSeg(this)">Y (Vertical)</button>
+          <button class="seg-btn"   onclick="Emp.p.diffDir='both'; selectSeg(this)">Both (|∇|)</button>
+        </div>
+      </div>
+      <div class="pnote">∂/∂x via FT property: F(u)·j2πu</div>
+    </div>
+
+    <!-- Integrate -->
+    <div class="pgroup hidden" id="pg-integrate">
+      <div class="prow">
+        <label>Direction</label>
+        <div class="seg">
+          <button class="seg-btn on" onclick="Emp.p.intDir='x'; selectSeg(this)">X (Horizontal)</button>
+          <button class="seg-btn"   onclick="Emp.p.intDir='y'; selectSeg(this)">Y (Vertical)</button>
+        </div>
+      </div>
+      <div class="pnote">∫f dx via FT property: F(u)/(j2πu), DC removed</div>
+    </div>
+
+    <!-- Window -->
+    <div class="pgroup hidden" id="pg-window">
+      <div class="prow">
+        <label>Window Type</label>
+        <div class="seg sm">
+          <button class="seg-btn on" onclick="Emp.p.windowType='rectangular'; selectSeg(this); showWinSigma(false)">Rectangular</button>
+          <button class="seg-btn"   onclick="Emp.p.windowType='gaussian';    selectSeg(this); showWinSigma(true)">Gaussian</button>
+          <button class="seg-btn"   onclick="Emp.p.windowType='hamming';     selectSeg(this); showWinSigma(false)">Hamming</button>
+          <button class="seg-btn"   onclick="Emp.p.windowType='hanning';     selectSeg(this); showWinSigma(false)">Hanning</button>
+        </div>
+      </div>
+      <div class="prow" id="sigmaRow">
+        <label>Sigma (σ)</label>
+        <input type="range" min="1" max="250" value="50" id="winSigma"
+               oninput="document.getElementById('winSigmaV').textContent=this.value; Emp.p.windowSigma=+this.value">
+        <span class="pval" id="winSigmaV">50</span>
+      </div>
+      <div class="prow">
+        <label>Window Width (px)</label>
+        <input type="range" min="10" max="512" value="256" id="winW"
+               oninput="document.getElementById('winWv').textContent=this.value; Emp.p.windowWidth=+this.value">
+        <span class="pval" id="winWv">256</span>
+      </div>
+      <div class="prow">
+        <label>Window Height (px)</label>
+        <input type="range" min="10" max="512" value="256" id="winH"
+               oninput="document.getElementById('winHv').textContent=this.value; Emp.p.windowHeight=+this.value">
+        <span class="pval" id="winHv">256</span>
+      </div>
+      <div class="prow">
+        <label>Center X</label>
+        <input type="range" min="0" max="512" value="128" id="winCX"
+               oninput="document.getElementById('winCXv').textContent=this.value; Emp.p.windowCX=+this.value">
+        <span class="pval" id="winCXv">128</span>
+      </div>
+      <div class="prow">
+        <label>Center Y</label>
+        <input type="range" min="0" max="512" value="128" id="winCY"
+               oninput="document.getElementById('winCYv').textContent=this.value; Emp.p.windowCY=+this.value">
+        <span class="pval" id="winCYv">128</span>
+      </div>
+    </div>
+
+    <!-- FT Repeat -->
+    <div class="pgroup hidden" id="pg-ft_repeat">
+      <div class="prow">
+        <label>Number of FFT Applications</label>
+        <input type="number" min="1" max="8" value="1" class="num-in" id="ftRepeatCount"
+               onchange="Emp.p.ftRepeatCount=+this.value">
+      </div>
+      <div class="pnote">FFT⁴ = identity · FFT² = time-reversal · cycle period = 4</div>
+    </div>
+  </div>
+
+  <!-- 4 Viewer Panels -->
+  <section class="emp-grid">
+    <!-- Spatial Original -->
+    <div class="emp-card">
+      <div class="emp-card-hdr">
+        <span class="dtag sp" id="tag-spatialOrig">SPATIAL</span>
+        <span class="emp-card-title">Original Image</span>
+        <select class="sel-sm" onchange="Emp.updateView('spatialOrig',this.value)">
+          <option value="image">Image</option>
+          <option value="magnitude">Magnitude</option>
+          <option value="phase">Phase</option>
+          <option value="real">Real</option>
+          <option value="imaginary">Imaginary</option>
+        </select>
+        <button class="open-btn" ondblclick="Emp.open()" title="Double-click to open">⊕</button>
+      </div>
+      <div class="emp-display" id="empDisp-spatialOrig" ondblclick="Emp.open()">
+        <canvas id="emp-c-spatialOrig"></canvas>
+        <div class="vp-ph"><span class="phi">⊕</span><span>Double-click to open</span></div>
+      </div>
+    </div>
+
+    <!-- Spatial Result -->
+    <div class="emp-card">
+      <div class="emp-card-hdr">
+        <span class="dtag sp" id="tag-spatialResult">SPATIAL</span>
+        <span class="emp-card-title">After Action</span>
+        <select class="sel-sm" onchange="Emp.updateView('spatialResult',this.value)">
+          <option value="image">Image</option>
+          <option value="magnitude">Magnitude</option>
+          <option value="phase">Phase</option>
+          <option value="real">Real</option>
+          <option value="imaginary">Imaginary</option>
+        </select>
+      </div>
+      <div class="emp-display" id="empDisp-spatialResult">
+        <canvas id="emp-c-spatialResult"></canvas>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Result appears here</span></div>
+      </div>
+    </div>
+
+    <!-- Freq Original -->
+    <div class="emp-card">
+      <div class="emp-card-hdr">
+        <span class="dtag fr" id="tag-freqOrig">FREQUENCY</span>
+        <span class="emp-card-title">FT of Original</span>
+        <select class="sel-sm" onchange="Emp.updateView('freqOrig',this.value)">
+          <option value="magnitude">Magnitude</option>
+          <option value="phase">Phase</option>
+          <option value="real">Real</option>
+          <option value="imaginary">Imaginary</option>
+        </select>
+      </div>
+      <div class="emp-display" id="empDisp-freqOrig">
+        <canvas id="emp-c-freqOrig"></canvas>
+        <div class="vp-ph"><span class="phi">◈</span><span>FT appears here</span></div>
+      </div>
+    </div>
+
+    <!-- Freq Result -->
+    <div class="emp-card">
+      <div class="emp-card-hdr">
+        <span class="dtag fr" id="tag-freqResult">FREQUENCY</span>
+        <span class="emp-card-title">FT After Action</span>
+        <select class="sel-sm" onchange="Emp.updateView('freqResult',this.value)">
+          <option value="magnitude">Magnitude</option>
+          <option value="phase">Phase</option>
+          <option value="real">Real</option>
+          <option value="imaginary">Imaginary</option>
+        </select>
+      </div>
+      <div class="emp-display" id="empDisp-freqResult">
+        <canvas id="emp-c-freqResult"></canvas>
+        <div class="vp-ph"><span class="phi">◈</span><span>FT Result appears here</span></div>
+      </div>
+    </div>
+  </section>
+
+  <input type="file" id="empFile" accept="image/*" style="display:none" onchange="Emp.onFile(event)">
+</main>
+
+<!-- ══ Toast Container ═════════════════════════════════════ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+// ══════════════════════════════════════════════════════════
+//  Backend API bridge
+// ══════════════════════════════════════════════════════════
+const Backend = {
+  _slow: false,
+  _delay: 3000,
+  setSlowMode(v)  { this._slow  = v },
+  setDelay(v)     { this._delay = v },
+
+  async post(ep, body) {
+    const res = await fetch(`/api/${ep}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ ...body, slowMode: this._slow, delay: this._delay }),
+    });
+    if (!res.ok) throw new Error(`${ep} → ${res.status}: ${await res.text()}`);
+    return res.json();
+  },
+
+  async upload(ep, file) {
+    const fd = new FormData(); fd.append('image', file);
+    const res = await fetch(`/api/${ep}`, { method:'POST', body: fd });
+    if (!res.ok) throw new Error(`upload ${ep} → ${res.status}`);
+    return res.json();
+  },
+
+  async mixPost(body, signal) {
+    const res = await fetch('/api/mixer/mix', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ ...body, slowMode: this._slow, delay: this._delay }),
+      signal,
+    });
+    if (!res.ok) throw new Error(`mix → ${res.status}: ${await res.text()}`);
+    return res.json();
+  },
+};
+
+// ══════════════════════════════════════════════════════════
+//  Utility: draw dataURL into canvas, hide placeholder
+// ══════════════════════════════════════════════════════════
+function drawToCanvas(canvasId, dataUrl) {
+  return new Promise((res, rej) => {
+    const c = document.getElementById(canvasId);
+    if (!c) return rej(new Error('Canvas not found: ' + canvasId));
+    const img = new Image();
+    img.onload = () => {
+      c.width = img.width; c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      const ph = c.closest('[class*="display"]')?.querySelector('.vp-ph');
+      if (ph) ph.style.display = 'none';
+      res();
+    };
+    img.onerror = rej;
+    img.src = dataUrl;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  Toast
+// ══════════════════════════════════════════════════════════
+function toast(msg, type='inf', ms=3500) {
+  const c = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="tdot"></span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.transition = 'opacity .25s, transform .25s';
+    t.style.opacity = '0'; t.style.transform = 'translateX(16px)';
+    setTimeout(() => t.remove(), 260);
+  }, ms);
+}
+
+function selectSeg(btn) {
+  btn.closest('.seg').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function showWinSigma(show) {
+  document.getElementById('sigmaRow').style.display = show ? 'flex' : 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+//  Brightness/Contrast dragging helper
+// ══════════════════════════════════════════════════════════
+function initBC(el) {
+  let drag=false, sx=0, sy=0, br=0, ct=1;
+  el.addEventListener('mousedown', e => {
+    if (e.button) return;
+    drag=true; sx=e.clientX; sy=e.clientY; el.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!drag) return;
+    br += -(e.clientY - sy)/100; ct = Math.max(.1, ct + (e.clientX - sx)/100);
+    sx=e.clientX; sy=e.clientY;
+    const c = el.querySelector('canvas');
+    if (c) c.style.filter = `brightness(${1+br}) contrast(${ct})`;
+  });
+  window.addEventListener('mouseup', () => { if (drag) { drag=false; el.classList.remove('dragging') } });
+}
+
+// ══════════════════════════════════════════════════════════
+//  PART A — Mixer
+// ══════════════════════════════════════════════════════════
+const MixerState = {
+  images: [null,null,null,null],
+  ftMode: ['magnitude','magnitude','magnitude','magnitude'],
+  weights: [1,1,1,1],
+  regions: ['inner','inner','inner','inner'],
+  regionSize: 50,
+  outputPort: 1,
+  componentMode: 'mag_phase',
+  resizePolicy: 'smallest',
+  keepAspect: true,
+  abort: null,
+  activeSlot: 0,
+};
+
+// Build 4 viewport cards dynamically
+function buildViewports() {
+  const grid = document.getElementById('vpGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const card = document.createElement('div');
+    card.className = 'vp-card';
+    card.id = `vp-${i}`;
+    card.innerHTML = `
+      <div class="vp-hdr">
+        <span class="vp-title">Image ${i+1}</span>
+        <select class="sel-sm" onchange="Mixer.ftChange(${i},this.value)">
+          <option value="magnitude">FT Magnitude</option>
+          <option value="phase">FT Phase</option>
+          <option value="real">FT Real</option>
+          <option value="imaginary">FT Imaginary</option>
+        </select>
+      </div>
+      <div class="vp-displays">
+        <div class="vp-display vp-img" id="vpImg-${i}" ondblclick="Mixer.open(${i})" title="Double-click to open">
+          <div class="vp-ph"><span class="phi">⊕</span><span>Double-click to open</span></div>
+          <canvas id="canvas-img-${i}"></canvas>
+          <div class="bchint">↕ Brightness &nbsp;↔ Contrast</div>
+        </div>
+        <div class="vp-display vp-ft" id="vpFT-${i}">
+          <canvas id="canvas-ft-${i}"></canvas>
+          <div class="vp-ph small"><span>FT Component</span></div>
+          <div class="ft-overlay" id="fto-${i}">
+            <canvas class="rcanvas" id="rcanvas-${i}"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="vp-ctrl">
+        <div class="slider-row">
+          <label>Weight <span id="wv-${i}">1.00</span></label>
+          <input type="range" min="0" max="2" step="0.01" value="1"
+                 oninput="MixerState.weights[${i}]=+this.value; document.getElementById('wv-${i}').textContent=(+this.value).toFixed(2)">
+        </div>
+        <div class="region-row">
+          <span class="tlbl">Region</span>
+          <div class="seg sm">
+            <button class="seg-btn on" onclick="Mixer.setRegion(${i},'inner',this)">Inner</button>
+            <button class="seg-btn"   onclick="Mixer.setRegion(${i},'outer',this)">Outer</button>
+          </div>
+          <label>Size <span id="rv-${i}">50%</span></label>
+          <input type="range" min="5" max="95" value="50"
+                 oninput="MixerState.regionSize=+this.value; document.querySelectorAll('[id^=rv-]').forEach(s=>s.textContent=this.value+'%')">
+        </div>
+      </div>`;
+    grid.appendChild(card);
+    initBC(card.querySelector(`#vpImg-${i}`));
+    initRegionDraw(i);
+  }
+}
+
+function initRegionDraw(i) {
+  const rc = document.getElementById(`rcanvas-${i}`);
+  if (!rc) return;
+  const ctx = rc.getContext('2d');
+  let drag=false, sx=0, sy=0;
+  rc.addEventListener('mousedown', e => {
+    drag=true; const r=rc.getBoundingClientRect();
+    sx=e.clientX-r.left; sy=e.clientY-r.top;
+  });
+  rc.addEventListener('mousemove', e => {
+    if (!drag) return;
+    const r=rc.getBoundingClientRect(); const ex=e.clientX-r.left, ey=e.clientY-r.top;
+    rc.width=r.width; rc.height=r.height;
+    ctx.clearRect(0,0,rc.width,rc.height);
+    const inner = MixerState.regions[i]==='inner';
+    ctx.fillStyle   = inner ? 'rgba(0,240,255,.15)' : 'rgba(255,107,43,.15)';
+    ctx.strokeStyle = inner ? '#00f0ff'             : '#ff6b2b';
+    ctx.lineWidth=1.5; ctx.setLineDash(inner?[]:[5,3]);
+    ctx.fillRect(sx,sy,ex-sx,ey-sy); ctx.strokeRect(sx,sy,ex-sx,ey-sy);
+  });
+  rc.addEventListener('mouseup', ()=>drag=false);
+}
+
+function setPort(n, btn) {
+  MixerState.outputPort = n;
+  document.querySelectorAll('.seg-btn[data-port]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('outCard1').classList.toggle('active-port', n===1);
+  document.getElementById('outCard2').classList.toggle('active-port', n===2);
+}
+
+const Mixer = {
+  open(i) {
+    MixerState.activeSlot = i;
+    document.getElementById('mixerFile').click();
+  },
+
+  async onFile(e) {
+    const f=e.target.files[0]; if(!f) return; e.target.value='';
+    const i = MixerState.activeSlot;
+    try {
+      toast(`Loading image ${i+1}…`,'inf');
+      const r = await Backend.upload('mixer/upload', f);
+      MixerState.images[i] = { id:r.image_id, thumb:r.thumbnail };
+      await drawToCanvas(`canvas-img-${i}`, r.thumbnail);
+      document.getElementById(`canvas-img-${i}`).closest('.vp-display').querySelector('.vp-ph').style.display='none';
+      await this.ftChange(i, MixerState.ftMode[i]);
+      toast(`Image ${i+1} loaded (${r.width}×${r.height})`,'ok');
+    } catch(ex) { toast(`Load error: ${ex.message}`,'err') }
+  },
+
+  async ftChange(i, comp) {
+    MixerState.ftMode[i] = comp;
+    const img = MixerState.images[i]; if(!img) return;
+    try {
+      const r = await Backend.post('mixer/ft_component', {image_id:img.id, component:comp});
+      await drawToCanvas(`canvas-ft-${i}`, r.data_url);
+      document.getElementById(`canvas-ft-${i}`).closest('.vp-display').querySelector('.vp-ph').style.display='none';
+    } catch(ex) { toast(`FT error: ${ex.message}`,'err') }
+  },
+
+  setRegion(i, v, btn) {
+    MixerState.regions[i] = v;
+    btn.closest('.seg').querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+  },
+
+  async mix() {
+    const loaded = MixerState.images.filter(Boolean);
+    if (!loaded.length) { toast('Load at least one image first','err'); return }
+    if (MixerState.abort) MixerState.abort.abort();
+    MixerState.abort = new AbortController();
+    const pw=document.getElementById('progWrap');
+    const pb=document.getElementById('progBar');
+    pw.classList.add('active'); pb.style.width='10%';
+    document.getElementById('mixLabel').textContent='⏳ Computing…';
+    const payload = {
+      image_ids:      MixerState.images.map(m=>m?m.id:null),
+      weights:        MixerState.weights,
+      regions:        MixerState.regions,
+      region_size:    MixerState.regionSize,
+      component_mode: MixerState.componentMode,
+      resize_policy:  MixerState.resizePolicy,
+      keep_aspect:    MixerState.keepAspect,
+    };
+    try {
+      pb.style.width='45%';
+      const r = await Backend.mixPost(payload, MixerState.abort.signal);
+      pb.style.width='100%';
+      setTimeout(()=>pw.classList.remove('active'),500);
+      const port = MixerState.outputPort;
+      await drawToCanvas(`out-canvas-${port}`, r.result_data_url);
+      document.getElementById(`outDisp${port}`).querySelector('.vp-ph').style.display='none';
+      toast('Mix complete ✓','ok');
+    } catch(ex) {
+      pw.classList.remove('active');
+      if (ex.name==='AbortError') toast('Operation cancelled','inf');
+      else toast(`Mix failed: ${ex.message}`,'err');
+    } finally {
+      document.getElementById('mixLabel').textContent='▶ Mix & Apply';
+      MixerState.abort = null;
+    }
+  },
+
+  cancel() {
+    if (MixerState.abort) { MixerState.abort.abort(); toast('Cancelled','inf') }
+  },
+
+  updateOutput(port, comp) {
+    toast(`Output ${port}: ${comp}`,'inf');
+  },
+};
+
+// ══════════════════════════════════════════════════════════
+//  PART B — Emphasizer
+// ══════════════════════════════════════════════════════════
+const EmpState = {
+  imageId: null,
+  action: 'shift',
+  domain: 'spatial',
+  ftRepeat: 1,
+  viewModes: { spatialOrig:'image', spatialResult:'image', freqOrig:'magnitude', freqResult:'magnitude' },
+  abort: null,
+};
+
+const Emp = {
+  p: {
+    shiftX:0, shiftY:0,
+    cexpU:0, cexpV:0,
+    stretchX:1, stretchY:1,
+    mirrorAxis:'horizontal',
+    symmetry:'even',
+    rotateAngle:0, expandCanvas:true,
+    diffDir:'x', intDir:'x',
+    windowType:'rectangular', windowSigma:50,
+    windowWidth:256, windowHeight:256, windowCX:128, windowCY:128,
+    ftRepeatCount:1,
+  },
+  ftRepeat: 1,
+
+  open() { document.getElementById('empFile').click() },
+
+  async onFile(e) {
+    const f=e.target.files[0]; if(!f) return; e.target.value='';
+    try {
+      toast('Loading image…','inf');
+      const r = await Backend.upload('emphasizer/upload', f);
+      EmpState.imageId = r.image_id;
+      await drawToCanvas('emp-c-spatialOrig', r.thumbnail);
+      const ftR = await Backend.post('emphasizer/ft', {image_id:r.image_id, component:'magnitude'});
+      await drawToCanvas('emp-c-freqOrig', ftR.data_url);
+      toast(`Image loaded (${r.width}×${r.height})`,'ok');
+    } catch(ex) { toast(`Load error: ${ex.message}`,'err') }
+  },
+
+  onAction(action) {
+    EmpState.action = action;
+    document.querySelectorAll('.pgroup').forEach(g=>g.classList.add('hidden'));
+    const pg = document.getElementById(`pg-${action}`);
+    if (pg) pg.classList.remove('hidden');
+    if (action==='window') showWinSigma(this.p.windowType==='gaussian');
+  },
+
+  setDomain(isFreq) {
+    EmpState.domain = isFreq ? 'frequency' : 'spatial';
+    const panels = ['spatialOrig','spatialResult','freqOrig','freqResult'];
+    const labels = isFreq
+      ? ['FREQUENCY','FREQUENCY','SPATIAL','SPATIAL']
+      : ['SPATIAL','SPATIAL','FREQUENCY','FREQUENCY'];
+    const classes = isFreq
+      ? ['fr','fr','sp','sp']
+      : ['sp','sp','fr','fr'];
+    panels.forEach((p,i) => {
+      const tag = document.getElementById(`tag-${p}`);
+      if (tag) { tag.textContent=labels[i]; tag.className=`dtag ${classes[i]}` }
+    });
+    toast(`Domain: ${EmpState.domain}`,'inf');
+  },
+
+  async apply() {
+    if (!EmpState.imageId) { toast('Open an image first','err'); return }
+    if (EmpState.abort) EmpState.abort.abort();
+    EmpState.abort = new AbortController();
+    const payload = {
+      image_id:  EmpState.imageId,
+      action:    EmpState.action,
+      domain:    EmpState.domain,
+      ft_repeat: this.ftRepeat,
+      params:    {...this.p},
+    };
+    try {
+      toast(`Applying: ${EmpState.action}…`,'inf');
+      const res = await Backend.post('emphasizer/apply', payload);
+      await this._renderAll(res);
+      toast('Action applied ✓','ok');
+    } catch(ex) {
+      if (ex.name!=='AbortError') toast(`Error: ${ex.message}`,'err');
+    } finally { EmpState.abort = null }
+  },
+
+  async _renderAll(res) {
+    const map = {
+      spatialOrig:   res.spatial_original,
+      spatialResult: res.spatial_result,
+      freqOrig:      res.freq_original,
+      freqResult:    res.freq_result,
+    };
+    for (const [panel, data] of Object.entries(map)) {
+      if (!data) continue;
+      const mode = EmpState.viewModes[panel] || 'image';
+      const url  = mode==='image' ? data.image_url : (data[`${mode}_url`] || data.image_url);
+      if (url) await drawToCanvas(`emp-c-${panel}`, url);
+    }
+  },
+
+  async updateView(panel, mode) {
+    EmpState.viewModes[panel] = mode;
+    if (!EmpState.imageId) return;
+    try {
+      const r = await Backend.post('emphasizer/get_component',
+                   { image_id:EmpState.imageId, panel, component:mode });
+      if (r.data_url) await drawToCanvas(`emp-c-${panel}`, r.data_url);
+    } catch(ex) { toast(`Component error: ${ex.message}`,'err') }
+  },
+
+  reset() {
+    document.querySelectorAll('#paramsPanel input[type=range]').forEach(s => {
+      s.value = s.defaultValue; s.dispatchEvent(new Event('input'));
+    });
+    document.querySelectorAll('#paramsPanel input[type=number]').forEach(n => {
+      n.value = n.defaultValue || 1;
+    });
+    toast('Parameters reset','inf');
+  },
+};
+
+// Init BC dragging for emphasizer panels
+function initEmpBC() {
+  document.querySelectorAll('.emp-display').forEach(el => initBC(el));
+}
+
+// ══════════════════════════════════════════════════════════
+//  Mode switch
+// ══════════════════════════════════════════════════════════
+function switchMode(mode) {
+  document.getElementById('modeMixer').classList.toggle('hidden', mode!=='mixer');
+  document.getElementById('modeEmphasizer').classList.toggle('hidden', mode!=='emphasizer');
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode===mode));
+}
+
+function toggleSettings() { document.getElementById('settingsDrawer').classList.toggle('open') }
+function toggleHelp()     { document.getElementById('helpModal').classList.toggle('open') }
+
+// ══════════════════════════════════════════════════════════
+//  Init
+// ══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  buildViewports();
+  initEmpBC();
+  // Default: show first output card active
+  document.getElementById('outCard1').classList.add('active-port');
+  // Default: show shift params
+  Emp.onAction('shift');
+  toast('Double-click any image slot to get started','inf');
+});
+</script>
+</body>
+</html>
