@@ -5,42 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>FourierLab — Signal Processing Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* ═══════════════════════════════════════════════════════
-   FOURIERLAB  —  Industrial Signal Lab Design System
-   Fonts: Barlow Condensed (display) + IBM Plex Mono (code)
-═══════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   FOURIERLAB  —  Precision Signal Lab  2025
+   Fonts: Syne (display) + Space Mono (code/data)
+══════════════════════════════════════════════════════════ */
 :root {
-  --bg:          #0a0b0f;
-  --bg2:         #0f1117;
-  --bg3:         #161924;
-  --bg4:         #1d2133;
-  --border:      #252a3e;
-  --border-hi:   #363d5a;
-  --text:        #e8eaf6;
-  --text-dim:    #8891b8;
-  --text-xs:     #4a5278;
-  --cyan:        #00f0ff;
-  --cyan-dim:    #0097b2;
-  --cyan-glow:   rgba(0,240,255,.12);
-  --orange:      #ff6b2b;
-  --orange-dim:  #c44e1a;
-  --green:       #00e676;
-  --red:         #ff3d57;
-  --violet:      #c084fc;
-  --yellow:      #ffd740;
-  --r:           5px;
-  --r-lg:        9px;
-  --tr:          140ms ease;
-  --mono:        'IBM Plex Mono', monospace;
-  --disp:        'Barlow Condensed', sans-serif;
+  --bg:         #080b12;
+  --bg2:        #0d1120;
+  --bg3:        #121829;
+  --bg4:        #192035;
+  --bg5:        #1e2840;
+  --border:     #1f2a40;
+  --border-hi:  #2e3d5c;
+  --text:       #dce8ff;
+  --text-dim:   #7a90b8;
+  --text-xs:    #3d5070;
+  --cyan:       #38bdf8;
+  --cyan-dim:   #0e7490;
+  --cyan-glow:  rgba(56,189,248,.15);
+  --amber:      #fbbf24;
+  --amber-dim:  #92400e;
+  --green:      #34d399;
+  --red:        #f87171;
+  --purple:     #a78bfa;
+  --pink:       #f472b6;
+  --r:          6px;
+  --r-lg:       10px;
+  --tr:         130ms ease;
+  --mono:       'Space Mono', monospace;
+  --disp:       'Syne', sans-serif;
+  --shadow:     0 4px 24px rgba(0,0,0,.5);
 }
 *, *::before, *::after { box-sizing:border-box; margin:0; padding:0 }
-html { font-size:13px }
+html { font-size:13px; scroll-behavior:smooth }
 body {
-  background:var(--bg); color:var(--text);
-  font-family:var(--mono); min-height:100vh; overflow-x:hidden;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(56,189,248,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 100%, rgba(167,139,250,.04) 0%, transparent 60%);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 ::-webkit-scrollbar { width:5px; height:5px }
 ::-webkit-scrollbar-track { background:var(--bg2) }
@@ -48,23 +56,26 @@ body {
 
 /* ── Topbar ─────────────────────────────────────────── */
 .topbar {
-  position:sticky; top:0; z-index:200; height:50px;
-  display:flex; align-items:center; gap:20px; padding:0 18px;
-  background:var(--bg2); border-bottom:1px solid var(--border);
-  box-shadow:0 2px 24px rgba(0,0,0,.5);
+  position:sticky; top:0; z-index:200; height:54px;
+  display:flex; align-items:center; gap:20px; padding:0 20px;
+  background:rgba(8,11,18,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 rgba(56,189,248,.06), 0 4px 30px rgba(0,0,0,.4);
 }
 .brand {
-  display:flex; align-items:baseline; gap:9px; flex-shrink:0;
-  font-family:var(--disp); letter-spacing:-0.5px;
+  display:flex; align-items:center; gap:10px; flex-shrink:0;
+  font-family:var(--disp);
 }
-.brand-mark {
-  font-size:22px; font-weight:800; color:var(--cyan);
-  text-shadow:0 0 14px var(--cyan); line-height:1;
+.brand-icon {
+  width:32px; height:32px; background:var(--cyan);
+  border-radius:7px; display:grid; place-items:center;
+  font-size:16px; color:var(--bg); flex-shrink:0;
+  box-shadow:0 0 16px var(--cyan-glow);
 }
-.brand-name { font-size:20px; font-weight:700; color:#fff }
-.brand-sep  { color:var(--border-hi) }
-.brand-sub  { font-size:11px; font-weight:500; color:var(--text-xs);
-              letter-spacing:2px; text-transform:uppercase; margin-left:2px }
+.brand-text { display:flex; flex-direction:column; line-height:1.1 }
+.brand-name { font-size:17px; font-weight:800; color:#fff; letter-spacing:-.3px }
+.brand-sub  { font-size:9px; font-weight:500; color:var(--text-xs); letter-spacing:2px; text-transform:uppercase }
 
 .mode-switch {
   display:flex; gap:2px; padding:3px;
@@ -72,268 +83,505 @@ body {
   margin-left:auto;
 }
 .mode-btn {
-  display:flex; align-items:center; gap:5px; padding:5px 16px;
-  border:none; border-radius:calc(var(--r) - 2px); cursor:pointer;
-  font-family:var(--disp); font-size:14px; font-weight:600;
-  letter-spacing:.5px; color:var(--text-dim);
+  display:flex; align-items:center; gap:6px; padding:5px 18px;
+  border:none; border-radius:calc(var(--r)-2px); cursor:pointer;
+  font-family:var(--disp); font-size:13px; font-weight:600;
+  letter-spacing:.3px; color:var(--text-dim);
   background:transparent; transition:var(--tr);
 }
 .mode-btn:hover { color:var(--text); background:var(--bg4) }
-.mode-btn.active { background:var(--cyan); color:var(--bg); font-weight:700 }
-.mode-btn .icon { font-size:16px }
+.mode-btn.active {
+  background:linear-gradient(135deg,var(--cyan),#6ee7f7);
+  color:var(--bg); font-weight:700;
+  box-shadow:0 0 20px rgba(56,189,248,.25);
+}
+.mode-btn .icon { font-size:15px }
 
 .topbar-actions { display:flex; gap:6px }
 .icon-btn {
-  width:32px; height:32px; display:grid; place-items:center;
+  width:34px; height:34px; display:grid; place-items:center;
   border:1px solid var(--border); border-radius:var(--r);
   background:transparent; color:var(--text-dim); cursor:pointer;
   font-size:15px; transition:var(--tr);
 }
-.icon-btn:hover { border-color:var(--cyan); color:var(--cyan) }
+.icon-btn:hover { border-color:var(--cyan); color:var(--cyan); background:var(--bg3) }
 
 /* ── Settings Drawer ────────────────────────────────── */
 .drawer {
-  position:fixed; top:50px; right:0; z-index:300;
-  width:300px; background:var(--bg2);
+  position:fixed; top:54px; right:0; z-index:300;
+  width:310px; background:var(--bg2);
   border-left:1px solid var(--border); border-bottom:1px solid var(--border);
-  border-bottom-left-radius:var(--r-lg); padding:16px;
-  transform:translateX(105%); transition:transform 250ms ease;
+  border-bottom-left-radius:var(--r-lg); padding:18px;
+  transform:translateX(105%); transition:transform 260ms ease;
+  box-shadow:-6px 6px 30px rgba(0,0,0,.4);
 }
 .drawer.open { transform:translateX(0) }
 .drawer-hdr {
   display:flex; justify-content:space-between; align-items:center;
-  font-family:var(--disp); font-size:15px; font-weight:700;
-  color:var(--cyan); margin-bottom:14px; padding-bottom:10px;
+  font-family:var(--disp); font-size:14px; font-weight:700;
+  color:var(--cyan); margin-bottom:16px; padding-bottom:10px;
   border-bottom:1px solid var(--border);
 }
-.drawer-hdr button { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:16px }
+.drawer-hdr button { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:17px }
 .srow {
   display:flex; align-items:center; gap:8px;
-  padding:7px 0; border-bottom:1px solid var(--border);
-  font-size:11px;
+  padding:8px 0; border-bottom:1px solid var(--border); font-size:11px;
 }
 .srow label:first-child { flex:1; color:var(--text-dim) }
 .sval { font-size:11px; color:var(--cyan); min-width:50px; text-align:right }
+.drawer-note { font-size:10px; color:var(--text-xs); margin-top:10px; line-height:1.6 }
 
 /* ── Help Modal ─────────────────────────────────────── */
 .modal-bg {
   display:none; position:fixed; inset:0; z-index:400;
-  background:rgba(0,0,0,.7); backdrop-filter:blur(5px);
+  background:rgba(0,0,0,.75); backdrop-filter:blur(6px);
   place-items:center;
 }
 .modal-bg.open { display:grid }
 .modal-card {
   background:var(--bg2); border:1px solid var(--border-hi);
-  border-radius:var(--r-lg); padding:28px; max-width:520px; width:92%;
-  position:relative;
+  border-radius:var(--r-lg); padding:30px; max-width:540px; width:94%;
+  position:relative; box-shadow:var(--shadow);
+  max-height:80vh; overflow-y:auto;
 }
-.modal-card h2 { font-family:var(--disp); font-size:24px; font-weight:800; color:var(--cyan); margin-bottom:18px }
-.modal-close { position:absolute; top:14px; right:14px; background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:18px }
-.help-section { margin-bottom:16px }
-.help-section h3 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--text-xs); margin-bottom:7px }
+.modal-card h2 { font-family:var(--disp); font-size:22px; font-weight:800; color:var(--cyan); margin-bottom:20px }
+.modal-close { position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:19px }
+.help-section { margin-bottom:18px }
+.help-section h3 { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-xs); margin-bottom:8px; font-family:var(--mono) }
+.help-section p,
+.help-section li { font-size:11px; color:var(--text); line-height:2.0 }
 .help-section ul { padding-left:16px }
-.help-section li { font-size:11px; color:var(--text); line-height:1.8 }
+.help-badge {
+  display:inline-block; background:var(--bg4); border:1px solid var(--border);
+  border-radius:4px; padding:1px 6px; font-size:10px; color:var(--cyan);
+  font-family:var(--mono);
+}
 
 /* ── Toggle ─────────────────────────────────────────── */
-.toggle { position:relative; display:inline-block; width:36px; height:19px; flex-shrink:0 }
+.toggle { position:relative; display:inline-block; width:38px; height:20px; flex-shrink:0 }
 .toggle input { opacity:0; width:0; height:0 }
 .tslider {
   position:absolute; inset:0; cursor:pointer;
-  background:var(--bg4); border:1px solid var(--border);
-  border-radius:99px; transition:.2s;
+  background:var(--bg4); border:1px solid var(--border); border-radius:99px; transition:.2s;
 }
 .tslider::before {
-  content:''; position:absolute; width:13px; height:13px;
-  left:2px; bottom:2px; background:var(--text-xs);
-  border-radius:50%; transition:.2s;
+  content:''; position:absolute; width:14px; height:14px;
+  left:2px; bottom:2px; background:var(--text-xs); border-radius:50%; transition:.2s;
 }
 .toggle input:checked + .tslider { background:var(--cyan); border-color:var(--cyan) }
-.toggle input:checked + .tslider::before { transform:translateX(17px); background:var(--bg) }
+.toggle input:checked + .tslider::before { transform:translateX(18px); background:var(--bg) }
 
-/* ── Shared Form Controls ───────────────────────────── */
+/* ── Form Controls ──────────────────────────────────── */
 select, .sel-sm, .sel-lg, .num-in {
   background:var(--bg3); border:1px solid var(--border);
   color:var(--text); border-radius:var(--r);
   font-family:var(--mono); cursor:pointer;
   transition:border-color var(--tr);
 }
-select:focus, .sel-sm:focus, .sel-lg:focus { outline:none; border-color:var(--cyan) }
-.sel-sm { padding:3px 7px; font-size:11px }
-.sel-lg { padding:6px 11px; font-size:12px; min-width:210px }
-.num-in { padding:4px 7px; font-size:12px; width:58px; text-align:center }
+select:focus, .sel-sm:focus, .sel-lg:focus, .num-in:focus {
+  outline:none; border-color:var(--cyan); box-shadow:0 0 0 2px rgba(56,189,248,.1);
+}
+.sel-sm  { padding:4px 8px; font-size:11px }
+.sel-lg  { padding:7px 12px; font-size:12px; min-width:220px }
+.num-in  { padding:5px 8px; font-size:12px; width:64px; text-align:center }
 
 .seg { display:flex; gap:2px; padding:2px;
        background:var(--bg3); border:1px solid var(--border); border-radius:var(--r) }
 .seg-btn {
-  padding:4px 11px; font-size:11px; font-family:var(--mono);
-  border:none; border-radius:calc(var(--r) - 2px);
+  padding:5px 12px; font-size:11px; font-family:var(--mono);
+  border:none; border-radius:calc(var(--r)-2px);
   background:transparent; color:var(--text-dim); cursor:pointer;
   transition:var(--tr); white-space:nowrap;
 }
 .seg-btn:hover { color:var(--text); background:var(--bg4) }
-.seg-btn.on { background:var(--cyan); color:var(--bg); font-weight:600 }
-.seg.sm .seg-btn { padding:3px 7px; font-size:10px }
+.seg-btn.on { background:var(--cyan); color:var(--bg); font-weight:700 }
+.seg.sm .seg-btn { padding:3px 8px; font-size:10px }
 
 .btn-prim {
-  padding:7px 18px; font-family:var(--mono); font-size:12px; font-weight:600;
-  background:var(--cyan); color:var(--bg); border:none;
-  border-radius:var(--r); cursor:pointer; transition:var(--tr); white-space:nowrap;
+  padding:8px 20px; font-family:var(--mono); font-size:12px; font-weight:700;
+  background:linear-gradient(135deg, var(--cyan), #6ee7f7);
+  color:var(--bg); border:none;
+  border-radius:var(--r); cursor:pointer; transition:var(--tr);
+  white-space:nowrap; letter-spacing:.3px;
 }
-.btn-prim:hover { background:#33f5ff; box-shadow:0 0 18px var(--cyan-glow) }
+.btn-prim:hover {
+  transform:translateY(-1px);
+  box-shadow:0 6px 24px rgba(56,189,248,.3);
+}
+.btn-prim:active { transform:translateY(0) }
+
 .btn-ghost {
-  padding:7px 18px; font-family:var(--mono); font-size:12px;
+  padding:8px 20px; font-family:var(--mono); font-size:12px;
   background:transparent; color:var(--text-dim);
   border:1px solid var(--border); border-radius:var(--r);
   cursor:pointer; transition:var(--tr);
 }
-.btn-ghost:hover { border-color:var(--border-hi); color:var(--text) }
-.tlabel { display:flex; align-items:center; gap:7px; font-size:11px; color:var(--text-dim); cursor:pointer }
+.btn-ghost:hover { border-color:var(--border-hi); color:var(--text); background:var(--bg3) }
+
+.btn-warn {
+  padding:5px 14px; font-family:var(--mono); font-size:11px;
+  background:transparent; color:var(--red);
+  border:1px solid var(--red); border-radius:var(--r);
+  cursor:pointer; transition:var(--tr);
+}
+.btn-warn:hover { background:var(--red); color:#fff }
+
+.tlabel { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--text-dim); cursor:pointer }
 .tlabel input { accent-color:var(--cyan) }
 
-/* ── App layout ─────────────────────────────────────── */
-.app-main { padding:14px 18px 40px }
-.app-main.hidden { display:none !important }
-.toolbar {
-  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
-  padding:10px 15px; background:var(--bg2); border:1px solid var(--border);
-  border-radius:var(--r-lg); margin-bottom:12px;
+input[type=range] {
+  flex:1; accent-color:var(--cyan); height:3px; cursor:pointer;
+  background:var(--bg4); border-radius:99px;
 }
-.tgroup { display:flex; align-items:center; gap:7px }
-.tlbl { font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
-        color:var(--text-xs); white-space:nowrap }
+
+/* ── App layout ─────────────────────────────────────── */
+.app-main { padding:16px 20px 60px }
+.app-main.hidden { display:none !important }
+
+
+/* ── Connection Status Bar ──────────────────────────────────── */
+.conn-bar {
+  display:flex; align-items:center; gap:10px; padding:8px 20px;
+  font-size:11px; font-family:var(--mono);
+  border-bottom:1px solid var(--border);
+  transition:background .4s, border-color .4s;
+}
+.conn-bar.checking { background:rgba(251,191,36,.06); border-color:rgba(251,191,36,.2) }
+.conn-bar.connected { background:rgba(52,211,153,.06); border-color:rgba(52,211,153,.2) }
+.conn-bar.disconnected { background:rgba(248,113,113,.08); border-color:rgba(248,113,113,.3) }
+.conn-dot {
+  width:8px; height:8px; border-radius:50%; flex-shrink:0; transition:background .4s;
+}
+.conn-bar.checking    .conn-dot { background:var(--amber); animation:pulse 1s infinite }
+.conn-bar.connected   .conn-dot { background:var(--green) }
+.conn-bar.disconnected .conn-dot { background:var(--red) }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.conn-msg { flex:1; color:var(--text-dim) }
+.conn-bar.connected    .conn-msg { color:var(--green) }
+.conn-bar.disconnected .conn-msg { color:var(--red) }
+.conn-url { color:var(--text-xs); margin-left:4px }
+.conn-retry {
+  padding:3px 10px; font-size:10px; background:transparent;
+  border:1px solid var(--red); color:var(--red);
+  border-radius:var(--r); cursor:pointer; transition:var(--tr);
+}
+.conn-retry:hover { background:var(--red); color:#fff }
+
+/* ── Upload buttons ─────────────────────────────────────────── */
+.upload-btn {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  width:100%; padding:9px 0; margin-top:6px;
+  background:linear-gradient(135deg, rgba(56,189,248,.12), rgba(56,189,248,.06));
+  border:1.5px dashed rgba(56,189,248,.4); border-radius:var(--r);
+  color:var(--cyan); font-family:var(--mono); font-size:11px; font-weight:700;
+  cursor:pointer; transition:var(--tr); letter-spacing:.5px;
+}
+.upload-btn:hover {
+  background:linear-gradient(135deg, rgba(56,189,248,.22), rgba(56,189,248,.12));
+  border-color:var(--cyan);
+  box-shadow:0 0 16px rgba(56,189,248,.15);
+}
+.upload-btn .u-icon { font-size:15px }
+.upload-btn.loaded {
+  border-color:rgba(52,211,153,.4); color:var(--green);
+  background:linear-gradient(135deg, rgba(52,211,153,.08), rgba(52,211,153,.03));
+}
+.upload-btn.loaded:hover {
+  border-color:var(--green);
+}
+
+/* ── Emp upload zone ────────────────────────────────────────── */
+.emp-upload-zone {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; padding:28px 20px;
+  background:radial-gradient(circle at 50% 40%, rgba(56,189,248,.05) 0%, transparent 70%);
+  border:2px dashed rgba(56,189,248,.25); border-radius:var(--r);
+  cursor:pointer; transition:var(--tr); min-height:140px;
+}
+.emp-upload-zone:hover {
+  border-color:var(--cyan);
+  background:radial-gradient(circle at 50% 40%, rgba(56,189,248,.10) 0%, transparent 70%);
+}
+.emp-upload-zone .uz-icon { font-size:36px; color:var(--border-hi) }
+.emp-upload-zone .uz-title { font-family:var(--disp); font-size:15px; font-weight:700; color:var(--text) }
+.emp-upload-zone .uz-sub   { font-size:11px; color:var(--text-dim) }
+.emp-upload-zone .uz-btn {
+  padding:8px 24px; background:var(--cyan); color:var(--bg);
+  border:none; border-radius:var(--r); font-family:var(--mono);
+  font-size:12px; font-weight:700; cursor:pointer; transition:var(--tr);
+}
+.emp-upload-zone .uz-btn:hover { background:#6ee7f7; box-shadow:0 4px 16px rgba(56,189,248,.3) }
+
+/* ── Stack mode toggle ──────────────────────────────── */
+.stack-mode-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:10px 16px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px;
+  border-left:3px solid var(--amber);
+}
+.stack-badge {
+  font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px;
+  letter-spacing:1px; font-family:var(--mono); white-space:nowrap;
+}
+.stack-badge.fresh { background:rgba(52,211,153,.15); color:var(--green); border:1px solid rgba(52,211,153,.3) }
+.stack-badge.stack { background:rgba(251,191,36,.15);  color:var(--amber); border:1px solid rgba(251,191,36,.3) }
+.history-list {
+  display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;
+}
+.history-chip {
+  font-size:10px; padding:3px 9px; border-radius:99px;
+  background:var(--bg4); border:1px solid var(--border);
+  color:var(--text-dim); font-family:var(--mono); display:flex; align-items:center; gap:5px;
+}
+.history-chip .step-num { color:var(--amber); font-weight:700 }
+.history-chip .step-action { color:var(--text) }
+.stack-reset-btn {
+  padding:4px 12px; font-family:var(--mono); font-size:11px;
+  background:transparent; color:var(--amber);
+  border:1px solid var(--amber); border-radius:var(--r);
+  cursor:pointer; transition:var(--tr); white-space:nowrap;
+}
+.stack-reset-btn:hover { background:var(--amber); color:var(--bg) }
+
+/* ── FT Explainer Panel ─────────────────────────────── */
+.explainer-panel {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px; overflow:hidden;
+}
+.explainer-hdr {
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+  background:var(--bg3); border-bottom:1px solid var(--border);
+  cursor:pointer; user-select:none;
+}
+.explainer-hdr h3 {
+  font-family:var(--disp); font-size:14px; font-weight:700; flex:1;
+}
+.explainer-hdr .toggle-arrow { font-size:14px; color:var(--text-dim); transition:transform .2s }
+.explainer-hdr.open .toggle-arrow { transform:rotate(180deg) }
+.explainer-body { display:none; padding:16px }
+.explainer-body.open { display:block }
+.exp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:12px }
+.exp-card {
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r);
+  padding:12px 14px;
+}
+.exp-card-hdr { display:flex; align-items:center; gap:8px; margin-bottom:8px }
+.exp-num {
+  width:22px; height:22px; display:grid; place-items:center;
+  background:var(--cyan); color:var(--bg); border-radius:4px;
+  font-size:11px; font-weight:700; font-family:var(--disp); flex-shrink:0;
+}
+.exp-title { font-family:var(--disp); font-size:13px; font-weight:700 }
+.exp-desc { font-size:11px; color:var(--text-dim); line-height:1.8; margin-bottom:8px }
+.exp-domains { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.exp-domain {
+  background:var(--bg4); border-radius:var(--r); padding:8px 10px;
+}
+.exp-domain-title {
+  font-size:9px; letter-spacing:1.5px; text-transform:uppercase;
+  font-family:var(--mono); margin-bottom:4px;
+}
+.exp-domain-title.sp { color:var(--green) }
+.exp-domain-title.fr { color:var(--purple) }
+.exp-domain-body { font-size:10px; color:var(--text); line-height:1.7 }
+.exp-formula {
+  font-size:10px; color:var(--cyan); font-family:var(--mono);
+  background:var(--bg); padding:3px 7px; border-radius:4px;
+  margin-top:4px; display:inline-block;
+}
+
+
+.section-hdr {
+  display:flex; align-items:center; gap:10px; margin-bottom:12px;
+}
+.section-hdr h2 {
+  font-family:var(--disp); font-size:16px; font-weight:700; color:var(--text);
+}
+.section-hdr .badge {
+  font-size:9px; font-weight:700; padding:3px 9px; border-radius:99px;
+  letter-spacing:1.5px; text-transform:uppercase; font-family:var(--mono);
+}
+.badge-a { background:rgba(56,189,248,.15); color:var(--cyan); border:1px solid rgba(56,189,248,.3) }
+.badge-b { background:rgba(167,139,250,.15); color:var(--purple); border:1px solid rgba(167,139,250,.3) }
+
+.toolbar {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:12px 16px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.tgroup { display:flex; align-items:center; gap:8px }
+.tlbl {
+  font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--text-xs); white-space:nowrap; font-family:var(--mono);
+}
+.tdivider { width:1px; height:28px; background:var(--border); flex-shrink:0 }
 
 /* ── Progress ───────────────────────────────────────── */
 .prog-wrap {
-  display:none; align-items:center; gap:10px;
-  padding:8px 14px; background:var(--bg3); border:1px solid var(--border);
-  border-radius:var(--r); margin-bottom:12px;
+  display:none; align-items:center; gap:12px;
+  padding:10px 16px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r); margin-bottom:14px;
+  border-left:3px solid var(--cyan);
 }
 .prog-wrap.active { display:flex }
+.prog-track { flex:1; height:4px; background:var(--bg4); border-radius:99px; overflow:hidden }
 .prog-bar {
-  flex:1; height:3px; background:linear-gradient(90deg,var(--cyan),var(--violet));
-  border-radius:99px; width:0%; transition:width 200ms;
+  height:100%; background:linear-gradient(90deg,var(--cyan),var(--purple));
+  border-radius:99px; width:0%; transition:width 300ms ease;
 }
-.prog-lbl { font-size:11px; color:var(--cyan); white-space:nowrap }
-.cancel-btn {
-  padding:3px 10px; font-size:11px; font-family:var(--mono);
-  background:transparent; border:1px solid var(--red);
-  color:var(--red); border-radius:var(--r); cursor:pointer; transition:var(--tr);
-}
-.cancel-btn:hover { background:var(--red); color:#fff }
+.prog-lbl { font-size:11px; color:var(--cyan); white-space:nowrap; font-family:var(--mono) }
 
 /* ════════════════════════════════════════════════════
    PART A — MIXER
 ════════════════════════════════════════════════════ */
 .vp-grid {
-  display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;
 }
 .vp-card {
   background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-lg);
   overflow:hidden; display:flex; flex-direction:column;
-  transition:border-color var(--tr);
+  transition:border-color var(--tr), box-shadow var(--tr);
 }
 .vp-card:hover { border-color:var(--border-hi) }
+.vp-card.loaded { border-color:rgba(56,189,248,.25) }
+
 .vp-hdr {
-  display:flex; align-items:center; gap:6px; padding:7px 9px;
+  display:flex; align-items:center; gap:6px; padding:8px 10px;
   border-bottom:1px solid var(--border); background:var(--bg3);
 }
-.vp-title { font-family:var(--disp); font-size:13px; font-weight:700; flex:1 }
-.vp-displays { display:grid; grid-template-columns:1fr 1fr; gap:1px; flex:1 }
-.vp-display {
-  position:relative; aspect-ratio:1; background:var(--bg); overflow:hidden; cursor:crosshair;
+.vp-num {
+  width:20px; height:20px; display:grid; place-items:center;
+  background:var(--cyan); color:var(--bg); border-radius:4px;
+  font-size:11px; font-weight:700; font-family:var(--disp); flex-shrink:0;
 }
-.vp-img { cursor:default }
-.vp-img:hover .bchint { opacity:1 }
-.bchint {
-  position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
-  background:rgba(0,0,0,.75); color:var(--cyan); font-size:9px;
-  padding:2px 6px; border-radius:99px; opacity:0; transition:opacity .2s;
-  pointer-events:none; white-space:nowrap;
+.vp-num.n2 { background:var(--amber) }
+.vp-num.n3 { background:var(--green) }
+.vp-num.n4 { background:var(--purple) }
+.vp-title { font-family:var(--disp); font-size:13px; font-weight:700; flex:1; color:var(--text) }
+.vp-size  { font-size:9px; color:var(--text-xs); font-family:var(--mono) }
+
+.vp-displays { display:grid; grid-template-columns:1fr 1fr; gap:1px; flex:1; background:var(--border) }
+.vp-display {
+  position:relative; aspect-ratio:1; background:var(--bg); overflow:hidden;
 }
 .vp-display canvas { width:100%; height:100%; display:block; object-fit:contain }
 .vp-ph {
   position:absolute; inset:0; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:5px; pointer-events:none;
+  align-items:center; justify-content:center; gap:6px; pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, rgba(56,189,248,.04) 0%, transparent 70%);
 }
-.vp-ph .phi { font-size:22px; color:var(--border-hi) }
-.vp-ph span  { font-size:9px; color:var(--text-xs); text-align:center }
+.vp-ph .phi { font-size:26px; color:var(--border-hi) }
+.vp-ph span  { font-size:9px; color:var(--text-xs); text-align:center; line-height:1.5 }
+.vp-ph .dbl-hint { font-size:9px; color:var(--cyan); opacity:.7 }
+.vp-display canvas { cursor:crosshair }
+.vp-display:hover .vp-ph { opacity:.5 }
+
+.vp-ctrl { padding:9px 10px; border-top:1px solid var(--border); background:var(--bg3) }
+.ctrl-row { display:flex; align-items:center; gap:8px; margin-bottom:7px }
+.ctrl-row:last-child { margin-bottom:0 }
+.ctrl-lbl { font-size:10px; color:var(--text-dim); min-width:56px; white-space:nowrap }
+.sv { font-size:10px; color:var(--cyan); min-width:32px; text-align:right; font-family:var(--mono) }
+.ctrl-sep { width:1px; height:16px; background:var(--border) }
+
+/* FT region overlay */
 .ft-overlay { position:absolute; inset:0; pointer-events:all }
 .rcanvas { width:100%; height:100%; display:block; cursor:crosshair }
-.vp-ctrl { padding:8px 9px; border-top:1px solid var(--border); background:var(--bg3) }
-.slider-row { display:flex; align-items:center; gap:7px; margin-bottom:5px }
-.slider-row label { font-size:10px; color:var(--text-dim); min-width:65px; white-space:nowrap }
-input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer }
-.sv { font-size:10px; color:var(--cyan); min-width:30px; text-align:right }
-.region-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
-.region-row .tlbl { font-size:9px }
 
+/* Comp mode bar */
 .comp-mode-bar {
-  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
-  padding:8px 13px; background:var(--bg2); border:1px solid var(--border);
-  border-radius:var(--r); margin-bottom:12px;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:10px 14px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px;
 }
-.comp-labels { display:flex; gap:14px; font-size:10px }
-.comp-label-a { color:var(--cyan) }
-.comp-label-b { color:var(--violet) }
+.comp-legend { display:flex; gap:16px; font-size:10px }
+.comp-a { color:var(--cyan) }
+.comp-b { color:var(--purple) }
 
-.out-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+/* Output ports */
+.out-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px }
 .out-card {
   background:var(--bg2); border:1px solid var(--border);
   border-radius:var(--r-lg); overflow:hidden;
+  transition:border-color var(--tr), box-shadow var(--tr);
 }
-.out-card.active-port { border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) }
+.out-card.active-port {
+  border-color:var(--cyan);
+  box-shadow:0 0 0 1px rgba(56,189,248,.3), 0 4px 24px rgba(56,189,248,.08);
+}
 .out-hdr {
-  display:flex; align-items:center; gap:7px; padding:7px 12px;
+  display:flex; align-items:center; gap:8px; padding:9px 14px;
   background:var(--bg3); border-bottom:1px solid var(--border);
 }
 .out-badge {
-  font-size:10px; font-weight:700; padding:2px 8px;
-  background:var(--cyan); color:var(--bg); border-radius:99px; letter-spacing:1px;
-  font-family:var(--disp);
+  font-size:10px; font-weight:700; padding:3px 10px;
+  background:var(--cyan); color:var(--bg); border-radius:99px;
+  letter-spacing:1px; font-family:var(--disp);
 }
-.out-badge.b2 { background:var(--orange) }
-.out-title { flex:1; font-family:var(--disp); font-size:13px; font-weight:700 }
-.out-display { position:relative; aspect-ratio:2/1; background:var(--bg); overflow:hidden }
+.out-badge.b2 { background:var(--amber) }
+.out-title { flex:1; font-family:var(--disp); font-size:14px; font-weight:700 }
+.out-display { position:relative; aspect-ratio:2; background:var(--bg); overflow:hidden }
 .out-display canvas { width:100%; height:100%; display:block; object-fit:contain }
 
 /* ════════════════════════════════════════════════════
    PART B — EMPHASIZER
 ════════════════════════════════════════════════════ */
-.emp-toolbar { flex-wrap:wrap; margin-bottom:10px }
-.domain-toggle { padding:5px 9px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r) }
+.emp-toolbar { flex-wrap:wrap }
 
 .params-panel {
-  display:flex; flex-wrap:wrap; gap:7px;
-  padding:10px 13px; background:var(--bg2); border:1px solid var(--border);
-  border-radius:var(--r-lg); margin-bottom:12px; min-height:56px;
-  align-items:flex-start;
+  display:flex; flex-wrap:wrap; gap:8px;
+  padding:14px 16px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px; min-height:60px;
+  align-items:flex-start; position:relative;
 }
-.pgroup { display:flex; flex-direction:column; gap:7px; flex:1; min-width:260px }
+.params-title {
+  position:absolute; top:-8px; left:14px;
+  background:var(--bg2); padding:0 6px;
+  font-size:9px; color:var(--text-xs); letter-spacing:2px; text-transform:uppercase;
+}
+.pgroup { display:flex; flex-direction:column; gap:8px; flex:1; min-width:280px }
 .pgroup.hidden { display:none }
-.prow { display:flex; align-items:center; gap:9px; font-size:11px; color:var(--text-dim) }
-.prow label { min-width:145px; color:var(--text-dim) }
-.pval { font-size:11px; color:var(--cyan); min-width:44px; text-align:right; font-family:var(--mono) }
-.pnote { font-size:10px; color:var(--text-xs); font-style:italic; margin-top:2px }
+.prow { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--text-dim) }
+.prow label { min-width:160px; color:var(--text-dim); font-size:11px }
+.pval {
+  font-size:11px; color:var(--cyan); min-width:48px; text-align:right;
+  font-family:var(--mono);
+}
+.pnote {
+  font-size:10px; color:var(--text-xs); font-style:italic;
+  margin-top:2px; line-height:1.6;
+  padding:5px 8px; background:var(--bg3); border-radius:4px;
+  border-left:2px solid var(--cyan-dim);
+}
 
-.emp-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px }
-.emp-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden }
+/* 4-panel grid */
+.emp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.emp-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); overflow:hidden;
+  transition:border-color var(--tr);
+}
+.emp-card:hover { border-color:var(--border-hi) }
 .emp-card-hdr {
-  display:flex; align-items:center; gap:7px; padding:7px 11px;
+  display:flex; align-items:center; gap:8px; padding:8px 12px;
   background:var(--bg3); border-bottom:1px solid var(--border);
 }
 .emp-card-title { flex:1; font-family:var(--disp); font-size:13px; font-weight:700 }
 .dtag {
-  font-size:9px; font-weight:700; padding:2px 8px; border-radius:99px; letter-spacing:1px;
-  font-family:var(--disp);
+  font-size:9px; font-weight:700; padding:3px 9px;
+  border-radius:99px; letter-spacing:1px; font-family:var(--mono);
 }
-.dtag.sp { background:rgba(0,230,118,.12); color:var(--green); border:1px solid rgba(0,230,118,.25) }
-.dtag.fr { background:rgba(192,132,252,.12); color:var(--violet); border:1px solid rgba(192,132,252,.25) }
+.dtag.sp  { background:rgba(52,211,153,.12); color:var(--green); border:1px solid rgba(52,211,153,.25) }
+.dtag.fr  { background:rgba(167,139,250,.12); color:var(--purple); border:1px solid rgba(167,139,250,.25) }
+.dtag.sp2 { background:rgba(251,191,36,.12); color:var(--amber); border:1px solid rgba(251,191,36,.25) }
+.dtag.fr2 { background:rgba(244,114,182,.12); color:var(--pink); border:1px solid rgba(244,114,182,.25) }
+
 .open-btn {
   background:none; border:1px solid var(--border); color:var(--text-dim);
-  width:24px; height:24px; border-radius:var(--r); cursor:pointer; font-size:14px;
+  width:26px; height:26px; border-radius:var(--r); cursor:pointer; font-size:14px;
   display:grid; place-items:center; transition:var(--tr);
 }
-.open-btn:hover { border-color:var(--cyan); color:var(--cyan) }
+.open-btn:hover { border-color:var(--cyan); color:var(--cyan); background:var(--bg4) }
 .emp-display {
   position:relative; aspect-ratio:1; background:var(--bg); overflow:hidden; cursor:crosshair;
 }
@@ -342,46 +590,214 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
 
 /* ── Toast ──────────────────────────────────────────── */
 .toast-wrap {
-  position:fixed; bottom:22px; right:22px; z-index:600;
-  display:flex; flex-direction:column-reverse; gap:7px;
+  position:fixed; bottom:24px; right:24px; z-index:600;
+  display:flex; flex-direction:column-reverse; gap:8px;
+  pointer-events:none;
 }
 .toast {
-  padding:10px 16px; border-radius:var(--r);
-  background:var(--bg3); border:1px solid var(--border-hi);
+  padding:11px 18px; border-radius:var(--r);
+  background:var(--bg2); border:1px solid var(--border-hi);
   font-size:12px; color:var(--text);
-  box-shadow:0 4px 22px rgba(0,0,0,.45);
-  animation:slideIn .18s ease;
-  display:flex; align-items:center; gap:7px; max-width:310px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  animation:slideIn .2s ease;
+  display:flex; align-items:center; gap:8px; max-width:320px;
+  pointer-events:all;
 }
-.toast.ok  { border-color:var(--green) }
-.toast.err { border-color:var(--red) }
-.toast.inf { border-color:var(--cyan) }
-.tdot { width:5px; height:5px; border-radius:50%; flex-shrink:0 }
+.toast.ok  { border-color:rgba(52,211,153,.5); border-left:3px solid var(--green) }
+.toast.err { border-color:rgba(248,113,113,.5); border-left:3px solid var(--red) }
+.toast.inf { border-color:rgba(56,189,248,.5);  border-left:3px solid var(--cyan) }
+.tdot { width:6px; height:6px; border-radius:50%; flex-shrink:0 }
 .toast.ok  .tdot { background:var(--green) }
 .toast.err .tdot { background:var(--red) }
 .toast.inf .tdot { background:var(--cyan) }
-@keyframes slideIn { from{transform:translateX(18px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slideIn { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
 
 /* ── Responsive ─────────────────────────────────────── */
-@media (max-width:1350px) { .vp-grid { grid-template-columns:repeat(2,1fr) } }
-@media (max-width:860px)  {
-  .vp-grid   { grid-template-columns:1fr }
-  .out-grid  { grid-template-columns:1fr }
-  .emp-grid  { grid-template-columns:1fr }
+@media (max-width:1400px) { .vp-grid { grid-template-columns:repeat(2,1fr) } }
+@media (max-width:900px) {
+  .vp-grid  { grid-template-columns:1fr }
+  .out-grid { grid-template-columns:1fr }
+  .emp-grid { grid-template-columns:1fr }
 }
 .hidden { display:none !important }
+
+
+/* ── Connection Status Bar ──────────────────────────────────── */
+.conn-bar {
+  display:flex; align-items:center; gap:10px; padding:8px 20px;
+  font-size:11px; font-family:var(--mono);
+  border-bottom:1px solid var(--border);
+  transition:background .4s, border-color .4s;
+}
+.conn-bar.checking { background:rgba(251,191,36,.06); border-color:rgba(251,191,36,.2) }
+.conn-bar.connected { background:rgba(52,211,153,.06); border-color:rgba(52,211,153,.2) }
+.conn-bar.disconnected { background:rgba(248,113,113,.08); border-color:rgba(248,113,113,.3) }
+.conn-dot {
+  width:8px; height:8px; border-radius:50%; flex-shrink:0; transition:background .4s;
+}
+.conn-bar.checking    .conn-dot { background:var(--amber); animation:pulse 1s infinite }
+.conn-bar.connected   .conn-dot { background:var(--green) }
+.conn-bar.disconnected .conn-dot { background:var(--red) }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.conn-msg { flex:1; color:var(--text-dim) }
+.conn-bar.connected    .conn-msg { color:var(--green) }
+.conn-bar.disconnected .conn-msg { color:var(--red) }
+.conn-url { color:var(--text-xs); margin-left:4px }
+.conn-retry {
+  padding:3px 10px; font-size:10px; background:transparent;
+  border:1px solid var(--red); color:var(--red);
+  border-radius:var(--r); cursor:pointer; transition:var(--tr);
+}
+.conn-retry:hover { background:var(--red); color:#fff }
+
+/* ── Upload buttons ─────────────────────────────────────────── */
+.upload-btn {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  width:100%; padding:9px 0; margin-top:6px;
+  background:linear-gradient(135deg, rgba(56,189,248,.12), rgba(56,189,248,.06));
+  border:1.5px dashed rgba(56,189,248,.4); border-radius:var(--r);
+  color:var(--cyan); font-family:var(--mono); font-size:11px; font-weight:700;
+  cursor:pointer; transition:var(--tr); letter-spacing:.5px;
+}
+.upload-btn:hover {
+  background:linear-gradient(135deg, rgba(56,189,248,.22), rgba(56,189,248,.12));
+  border-color:var(--cyan);
+  box-shadow:0 0 16px rgba(56,189,248,.15);
+}
+.upload-btn .u-icon { font-size:15px }
+.upload-btn.loaded {
+  border-color:rgba(52,211,153,.4); color:var(--green);
+  background:linear-gradient(135deg, rgba(52,211,153,.08), rgba(52,211,153,.03));
+}
+.upload-btn.loaded:hover {
+  border-color:var(--green);
+}
+
+/* ── Emp upload zone ────────────────────────────────────────── */
+.emp-upload-zone {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px; padding:28px 20px;
+  background:radial-gradient(circle at 50% 40%, rgba(56,189,248,.05) 0%, transparent 70%);
+  border:2px dashed rgba(56,189,248,.25); border-radius:var(--r);
+  cursor:pointer; transition:var(--tr); min-height:140px;
+}
+.emp-upload-zone:hover {
+  border-color:var(--cyan);
+  background:radial-gradient(circle at 50% 40%, rgba(56,189,248,.10) 0%, transparent 70%);
+}
+.emp-upload-zone .uz-icon { font-size:36px; color:var(--border-hi) }
+.emp-upload-zone .uz-title { font-family:var(--disp); font-size:15px; font-weight:700; color:var(--text) }
+.emp-upload-zone .uz-sub   { font-size:11px; color:var(--text-dim) }
+.emp-upload-zone .uz-btn {
+  padding:8px 24px; background:var(--cyan); color:var(--bg);
+  border:none; border-radius:var(--r); font-family:var(--mono);
+  font-size:12px; font-weight:700; cursor:pointer; transition:var(--tr);
+}
+.emp-upload-zone .uz-btn:hover { background:#6ee7f7; box-shadow:0 4px 16px rgba(56,189,248,.3) }
+
+/* ── Stack mode toggle ──────────────────────────────── */
+.stack-mode-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:10px 16px; background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px;
+  border-left:3px solid var(--amber);
+}
+.stack-badge {
+  font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px;
+  letter-spacing:1px; font-family:var(--mono); white-space:nowrap;
+}
+.stack-badge.fresh { background:rgba(52,211,153,.15); color:var(--green); border:1px solid rgba(52,211,153,.3) }
+.stack-badge.stack { background:rgba(251,191,36,.15);  color:var(--amber); border:1px solid rgba(251,191,36,.3) }
+.history-list {
+  display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;
+}
+.history-chip {
+  font-size:10px; padding:3px 9px; border-radius:99px;
+  background:var(--bg4); border:1px solid var(--border);
+  color:var(--text-dim); font-family:var(--mono); display:flex; align-items:center; gap:5px;
+}
+.history-chip .step-num { color:var(--amber); font-weight:700 }
+.history-chip .step-action { color:var(--text) }
+.stack-reset-btn {
+  padding:4px 12px; font-family:var(--mono); font-size:11px;
+  background:transparent; color:var(--amber);
+  border:1px solid var(--amber); border-radius:var(--r);
+  cursor:pointer; transition:var(--tr); white-space:nowrap;
+}
+.stack-reset-btn:hover { background:var(--amber); color:var(--bg) }
+
+/* ── FT Explainer Panel ─────────────────────────────── */
+.explainer-panel {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--r-lg); margin-bottom:14px; overflow:hidden;
+}
+.explainer-hdr {
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+  background:var(--bg3); border-bottom:1px solid var(--border);
+  cursor:pointer; user-select:none;
+}
+.explainer-hdr h3 {
+  font-family:var(--disp); font-size:14px; font-weight:700; flex:1;
+}
+.explainer-hdr .toggle-arrow { font-size:14px; color:var(--text-dim); transition:transform .2s }
+.explainer-hdr.open .toggle-arrow { transform:rotate(180deg) }
+.explainer-body { display:none; padding:16px }
+.explainer-body.open { display:block }
+.exp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:12px }
+.exp-card {
+  background:var(--bg3); border:1px solid var(--border); border-radius:var(--r);
+  padding:12px 14px;
+}
+.exp-card-hdr { display:flex; align-items:center; gap:8px; margin-bottom:8px }
+.exp-num {
+  width:22px; height:22px; display:grid; place-items:center;
+  background:var(--cyan); color:var(--bg); border-radius:4px;
+  font-size:11px; font-weight:700; font-family:var(--disp); flex-shrink:0;
+}
+.exp-title { font-family:var(--disp); font-size:13px; font-weight:700 }
+.exp-desc { font-size:11px; color:var(--text-dim); line-height:1.8; margin-bottom:8px }
+.exp-domains { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.exp-domain {
+  background:var(--bg4); border-radius:var(--r); padding:8px 10px;
+}
+.exp-domain-title {
+  font-size:9px; letter-spacing:1.5px; text-transform:uppercase;
+  font-family:var(--mono); margin-bottom:4px;
+}
+.exp-domain-title.sp { color:var(--green) }
+.exp-domain-title.fr { color:var(--purple) }
+.exp-domain-body { font-size:10px; color:var(--text); line-height:1.7 }
+.exp-formula {
+  font-size:10px; color:var(--cyan); font-family:var(--mono);
+  background:var(--bg); padding:3px 7px; border-radius:4px;
+  margin-top:4px; display:inline-block;
+}
+
+
+/* ── Brightness/Contrast canvas filter ──────────────── */
+canvas { image-rendering:crisp-edges }
 </style>
 </head>
 <body>
 
 <!-- ══ TOPBAR ══════════════════════════════════════════════ -->
+<!-- ══ CONNECTION STATUS BAR ═══════════════════════════════════ -->
+<div class="conn-bar checking" id="connBar">
+  <span class="conn-dot"></span>
+  <span class="conn-msg" id="connMsg">Connecting to Flask backend…</span>
+  <span class="conn-url" id="connUrl"></span>
+  <button class="conn-retry hidden" id="connRetry" onclick="checkBackend()">↺ Retry</button>
+</div>
+
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">⟁</span>
-    <span class="brand-name">FOURIERLAB</span>
-    <span class="brand-sep">|</span>
-    <span class="brand-sub">Signal Processing Studio</span>
+    <div class="brand-icon">∿</div>
+    <div class="brand-text">
+      <span class="brand-name">FourierLab</span>
+      <span class="brand-sub">Signal Processing Studio</span>
+    </div>
   </div>
+
   <nav class="mode-switch">
     <button class="mode-btn active" data-mode="mixer" onclick="switchMode('mixer')">
       <span class="icon">⊗</span> FT Mixer
@@ -390,69 +806,73 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
       <span class="icon">◈</span> FT Emphasizer
     </button>
   </nav>
+
   <div class="topbar-actions">
-    <button class="icon-btn" title="Settings" onclick="toggleSettings()">⚙</button>
-    <button class="icon-btn" title="Help"     onclick="toggleHelp()">?</button>
+    <button class="icon-btn" onclick="toggleSettings()" title="Settings">⚙</button>
+    <button class="icon-btn" onclick="toggleHelp()" title="Help">?</button>
   </div>
 </header>
 
 <!-- ══ SETTINGS DRAWER ════════════════════════════════════ -->
 <aside class="drawer" id="settingsDrawer">
   <div class="drawer-hdr">
-    <span>Settings</span>
-    <button onclick="toggleSettings()">✕</button>
+    <span>⚙ Settings</span>
+    <button onclick="toggleSettings()">×</button>
   </div>
   <div class="srow">
-    <label>Simulate Bottleneck</label>
-    <label class="toggle"><input type="checkbox" id="slowMode" onchange="Backend.setSlowMode(this.checked)"><span class="tslider"></span></label>
+    <label>Slow Mode (simulate delay)</label>
+    <label class="toggle">
+      <input type="checkbox" id="slowToggle" onchange="Backend.setSlowMode(this.checked)">
+      <span class="tslider"></span>
+    </label>
   </div>
   <div class="srow">
-    <label>Bottleneck Delay</label>
-    <input type="range" min="500" max="15000" value="3000" step="500"
+    <label>Delay (ms)</label>
+    <input type="range" min="500" max="10000" step="500" value="3000" id="delaySlider"
            oninput="document.getElementById('delayVal').textContent=this.value+'ms'; Backend.setDelay(+this.value)">
     <span class="sval" id="delayVal">3000ms</span>
   </div>
-  <div class="srow">
-    <label>Default Resize Policy</label>
-    <select class="sel-sm" id="defResize" onchange="MixerState.resizePolicy=this.value">
-      <option value="smallest">Smallest Image</option>
-      <option value="largest">Largest Image</option>
-      <option value="fixed">Fixed 512×512</option>
-    </select>
-  </div>
-  <div class="srow">
-    <label>Keep Aspect Ratio</label>
-    <label class="toggle"><input type="checkbox" id="keepAspect" checked onchange="MixerState.keepAspect=this.checked"><span class="tslider"></span></label>
-  </div>
+  <p class="drawer-note">Enable slow mode to simulate a heavy computation bottleneck — tests the cancel/restart thread behavior.</p>
 </aside>
 
-<!-- ══ HELP MODAL ════════════════════════════════════════ -->
-<div class="modal-bg" id="helpModal" onclick="toggleHelp()">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="toggleHelp()">✕</button>
-    <h2>Quick Guide</h2>
+<!-- ══ HELP MODAL ═════════════════════════════════════════ -->
+<div class="modal-bg" id="helpModal" onclick="if(event.target===this)toggleHelp()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="toggleHelp()">×</button>
+    <h2>⊛ FourierLab Guide</h2>
     <div class="help-section">
-      <h3>FT Mixer (Part A)</h3>
+      <h3>Part A — FT Mixer</h3>
       <ul>
-        <li>Double-click any image slot to open an image</li>
-        <li>Dropdown per slot selects displayed FT component (Magnitude / Phase / Real / Imaginary)</li>
-        <li>Drag sliders to adjust per-image FT weights</li>
-        <li>Select Inner / Outer region; resize with slider</li>
-        <li>Choose Mix Components As: Magnitude+Phase or Real+Imaginary</li>
-        <li>Pick output port (Out 1 / Out 2) then click ▶ Mix</li>
-        <li>Drag ↕ brightness, ↔ contrast on any image viewport</li>
-        <li>Enable "Simulate Bottleneck" in Settings to test thread cancellation</li>
+        <li><strong>Load</strong> images by double-clicking any slot</li>
+        <li><strong>FT Component</strong> selector shows Magnitude / Phase / Real / Imaginary</li>
+        <li><strong>Weight sliders</strong> (0–2×) control each image's contribution</li>
+        <li><strong>Region</strong>: pick Inner (low-freq) or Outer (high-freq) per image</li>
+        <li><strong>Region Size</strong>: draggable overlay rectangle on the FT panel</li>
+        <li><strong>Brightness/Contrast</strong>: drag up/down and left/right on any panel</li>
+        <li>Click <span class="help-badge">OUT 1</span> or <span class="help-badge">OUT 2</span> to select output port</li>
       </ul>
     </div>
     <div class="help-section">
-      <h3>FT Emphasizer (Part B)</h3>
+      <h3>Part B — FT Emphasizer Actions</h3>
       <ul>
-        <li>Double-click the Spatial Original panel to open an image</li>
-        <li>Choose one of the 10 actions from the Action dropdown</li>
-        <li>Adjust parameters; click ▶ Apply to see results in all four panels</li>
-        <li>Toggle "Apply on Frequency Domain" to operate in the freq domain</li>
-        <li>FT Repeat applies FFT n additional times on top of any action</li>
-        <li>Each panel's dropdown switches displayed component independently</li>
+        <li><strong>1. Shift</strong> — Translates image, shows shift theorem in FT</li>
+        <li><strong>2. Complex Exp</strong> — e^(j2π·u₀x/W) modulation shifts spectrum</li>
+        <li><strong>3. Stretch</strong> — Zoom/shrink, FT compresses/expands inversely</li>
+        <li><strong>4. Mirror</strong> — Duplicate image for horizontal / vertical / both axes</li>
+        <li><strong>5. Even/Odd</strong> — f_e=(f+f(-x))/2 → real FT; f_o=(f-f(-x))/2 → imaginary FT</li>
+        <li><strong>6. Rotate</strong> — CCW rotation, optional canvas expand</li>
+        <li><strong>7. Differentiate</strong> — FT property: multiply by j·2πu/v</li>
+        <li><strong>8. Integrate</strong> — FT property: divide by j·2πu/v (DC=0)</li>
+        <li><strong>9. Window</strong> — Rect/Gaussian/Hamming/Hanning with full control</li>
+        <li><strong>10. FT Repeat</strong> — Apply FFT N times; cycle: FFT⁴=identity</li>
+      </ul>
+    </div>
+    <div class="help-section">
+      <h3>Tips</h3>
+      <ul>
+        <li>Toggle <strong>Frequency Domain</strong> to apply actions on the FT itself</li>
+        <li>All 4 panels update simultaneously after each action</li>
+        <li>Select any component (Magnitude/Phase/Real/Imag) per panel independently</li>
       </ul>
     </div>
   </div>
@@ -467,54 +887,73 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
   <div class="toolbar">
     <div class="tgroup">
       <span class="tlbl">Resize Policy</span>
-      <select class="sel-sm" id="resizePolicy" onchange="MixerState.resizePolicy=this.value">
-        <option value="smallest">Smallest</option>
-        <option value="largest">Largest</option>
-        <option value="fixed">Fixed 512px</option>
-      </select>
-      <label class="tlabel"><input type="checkbox" id="aspectToggle" checked onchange="MixerState.keepAspect=this.checked"> Aspect</label>
-    </div>
-    <div class="tgroup">
-      <span class="tlbl">Output Port</span>
       <div class="seg">
-        <button class="seg-btn on" data-port="1" onclick="setPort(1,this)">Out 1</button>
-        <button class="seg-btn"   data-port="2" onclick="setPort(2,this)">Out 2</button>
+        <button class="seg-btn on" onclick="MixerState.resizePolicy='smallest'; selectSeg(this)">Smallest</button>
+        <button class="seg-btn"   onclick="MixerState.resizePolicy='largest';  selectSeg(this)">Largest</button>
+        <button class="seg-btn"   onclick="MixerState.resizePolicy='fixed';    selectSeg(this)">Fixed 512</button>
       </div>
     </div>
+    <div class="tdivider"></div>
     <div class="tgroup">
-      <button class="btn-prim" onclick="Mixer.mix()"><span id="mixLabel">▶ Mix &amp; Apply</span></button>
+      <label class="tlabel">
+        <input type="checkbox" id="keepAspect" checked onchange="MixerState.keepAspect=this.checked">
+        Keep Aspect
+      </label>
+    </div>
+    <div class="tdivider"></div>
+    <div class="tgroup">
+      <span class="tlbl">Region Size</span>
+      <input type="range" min="5" max="95" value="50" id="regionSlider"
+             oninput="document.getElementById('regionVal').textContent=this.value+'%'; MixerState.regionSize=+this.value; Mixer.redrawRegions()">
+      <span class="sval" id="regionVal">50%</span>
+    </div>
+    <div class="tdivider"></div>
+    <div class="tgroup">
+      <span class="tlbl">Output →</span>
+      <div class="seg">
+        <button class="seg-btn on" onclick="MixerState.outputPort=1; selectSeg(this); Mixer.highlightPort(1)">Port 1</button>
+        <button class="seg-btn"   onclick="MixerState.outputPort=2; selectSeg(this); Mixer.highlightPort(2)">Port 2</button>
+      </div>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:8px">
+      <button class="btn-prim" id="mixLabel" onclick="Mixer.mix()">▶ Mix & Apply</button>
+      <button class="btn-warn" onclick="Mixer.cancel()">✕ Cancel</button>
     </div>
   </div>
 
   <!-- Progress -->
   <div class="prog-wrap" id="progWrap">
-    <div class="prog-bar" id="progBar"></div>
-    <span class="prog-lbl">Computing IFFT…</span>
-    <button class="cancel-btn" onclick="Mixer.cancel()">Cancel</button>
+    <span class="prog-lbl">⏳ Computing IFFT…</span>
+    <div class="prog-track"><div class="prog-bar" id="progBar"></div></div>
+    <button class="btn-warn" onclick="Mixer.cancel()">Cancel</button>
   </div>
-
-  <!-- 4 Input Viewports -->
-  <section class="vp-grid" id="vpGrid"></section>
 
   <!-- Component Mode Bar -->
   <div class="comp-mode-bar">
-    <span class="tlbl">Mix As:</span>
+    <span class="tlbl">Component Mode</span>
     <div class="seg">
-      <button class="seg-btn on" onclick="MixerState.componentMode='mag_phase'; selectSeg(this)">Magnitude + Phase</button>
-      <button class="seg-btn"   onclick="MixerState.componentMode='real_imag'; selectSeg(this)">Real + Imaginary</button>
+      <button class="seg-btn on" onclick="MixerState.componentMode='mag_phase'; selectSeg(this)">
+        Magnitude + Phase
+      </button>
+      <button class="seg-btn" onclick="MixerState.componentMode='real_imag'; selectSeg(this)">
+        Real + Imaginary
+      </button>
     </div>
-    <div class="comp-labels">
-      <span class="comp-label-a">⬛ Magnitude weights</span>
-      <span class="comp-label-b">⬜ Phase: same weights</span>
+    <div class="comp-legend">
+      <span class="comp-a">▸ Slider A = Primary component weight</span>
+      <span class="comp-b">▸ Slider B = Secondary component weight</span>
     </div>
   </div>
 
-  <!-- Output Viewports -->
-  <section class="out-grid">
+  <!-- 4 Viewports -->
+  <div class="vp-grid" id="vpGrid"></div>
+
+  <!-- Output Ports -->
+  <div class="out-grid">
     <div class="out-card active-port" id="outCard1">
       <div class="out-hdr">
         <span class="out-badge">OUT 1</span>
-        <span class="out-title">Mixer Output</span>
+        <span class="out-title">Mixer Output — Port 1</span>
         <select class="sel-sm" onchange="Mixer.updateOutput(1,this.value)">
           <option value="result">Result Image</option>
           <option value="magnitude">FT Magnitude</option>
@@ -522,16 +961,17 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
           <option value="real">FT Real</option>
           <option value="imaginary">FT Imaginary</option>
         </select>
+        <button class="icon-btn" onclick="MixerState.outputPort=1; Mixer.highlightPort(1); toast('Active port → OUT 1','inf')" title="Set active">◎</button>
       </div>
       <div class="out-display" id="outDisp1">
         <canvas id="out-canvas-1"></canvas>
-        <div class="vp-ph"><span class="phi">⊙</span><span>Output will appear here</span></div>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Mix result will appear here</span></div>
       </div>
     </div>
     <div class="out-card" id="outCard2">
       <div class="out-hdr">
         <span class="out-badge b2">OUT 2</span>
-        <span class="out-title">Mixer Output</span>
+        <span class="out-title">Mixer Output — Port 2</span>
         <select class="sel-sm" onchange="Mixer.updateOutput(2,this.value)">
           <option value="result">Result Image</option>
           <option value="magnitude">FT Magnitude</option>
@@ -539,13 +979,14 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
           <option value="real">FT Real</option>
           <option value="imaginary">FT Imaginary</option>
         </select>
+        <button class="icon-btn" onclick="MixerState.outputPort=2; Mixer.highlightPort(2); toast('Active port → OUT 2','inf')" title="Set active">◎</button>
       </div>
       <div class="out-display" id="outDisp2">
         <canvas id="out-canvas-2"></canvas>
-        <div class="vp-ph"><span class="phi">⊙</span><span>Output will appear here</span></div>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Mix result will appear here</span></div>
       </div>
     </div>
-  </section>
+  </div>
 
   <input type="file" id="mixerFile" accept="image/*" style="display:none" onchange="Mixer.onFile(event)">
 </main>
@@ -561,159 +1002,355 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
     <div class="tgroup">
       <span class="tlbl">Action</span>
       <select class="sel-lg" id="empAction" onchange="Emp.onAction(this.value)">
-        <optgroup label="Spatial / Geometric">
+        <optgroup label="── Geometric ──">
           <option value="shift">1. Shift Image</option>
-          <option value="stretch">3. Stretch Image</option>
-          <option value="mirror">4. Mirror / Symmetry</option>
-          <option value="even_odd">5. Make Even / Odd</option>
+          <option value="stretch">3. Stretch / Scale</option>
+          <option value="mirror">4. Mirror / Duplicate</option>
+          <option value="even_odd">5. Make Even / Odd Signal</option>
           <option value="rotate">6. Rotate Image</option>
         </optgroup>
-        <optgroup label="Signal Operations">
+        <optgroup label="── Signal Operations ──">
           <option value="complex_exp">2. Multiply by Complex Exponential</option>
           <option value="differentiate">7. Differentiate</option>
           <option value="integrate">8. Integrate</option>
         </optgroup>
-        <optgroup label="Windowing">
+        <optgroup label="── Windowing ──">
           <option value="window">9. Apply 2D Window</option>
         </optgroup>
-        <optgroup label="Fourier">
+        <optgroup label="── Fourier ──">
           <option value="ft_repeat">10. Repeated Fourier Transform</option>
         </optgroup>
       </select>
     </div>
+    <div class="tdivider"></div>
     <div class="tgroup">
-      <label class="tlabel domain-toggle">
+      <label class="tlabel">
         <input type="checkbox" id="domainToggle" onchange="Emp.setDomain(this.checked)">
         <span>Apply on Frequency Domain</span>
       </label>
     </div>
+    <div class="tdivider"></div>
     <div class="tgroup">
-      <span class="tlbl">FT Repeat</span>
-      <input type="number" id="ftRepeat" min="1" max="8" value="1" class="num-in" onchange="Emp.ftRepeat=+this.value">
-      <span class="tlbl">×</span>
+      <span class="tlbl">FT Repeat ×</span>
+      <input type="number" id="ftRepeat" min="1" max="8" value="1" class="num-in"
+             onchange="Emp.ftRepeat=+this.value" title="Apply FT this many times on top of the result">
     </div>
+    <div class="tdivider"></div>
     <div class="tgroup">
+      <span class="tlbl">Apply Mode</span>
+      <div class="seg">
+        <button class="seg-btn on" id="modeFreshBtn" onclick="Emp.setStackMode(false); selectSeg(this)" title="Each action applies on the original image independently">🔄 Fresh</button>
+        <button class="seg-btn"   id="modeStackBtn" onclick="Emp.setStackMode(true);  selectSeg(this)" title="Each action chains on top of the previous result">⛓ Stack</button>
+      </div>
+    </div>
+    <div class="tdivider"></div>
+    <div style="display:flex; gap:8px; margin-left:auto">
       <button class="btn-prim" onclick="Emp.apply()">▶ Apply</button>
-      <button class="btn-ghost" onclick="Emp.reset()">↺ Reset</button>
+      <button class="btn-ghost" onclick="Emp.reset()">↺ Reset Params</button>
     </div>
   </div>
 
+  <!-- Stack Mode Status Bar (visible in Stack mode only) -->
+  <div class="stack-mode-bar hidden" id="stackBar">
+    <span class="stack-badge stack">⛓ STACK MODE</span>
+    <span style="font-size:11px; color:var(--text-dim)">Chain history:</span>
+    <div class="history-list" id="historyList">
+      <span style="font-size:11px; color:var(--text-xs); font-style:italic">No steps yet — click Apply to begin</span>
+    </div>
+    <button class="stack-reset-btn" onclick="Emp.clearStack()">✕ Clear Stack</button>
+  </div>
+
+
+  <!-- FT Property Explainer Panel -->
+  <div class="explainer-panel" id="explainerPanel">
+    <div class="explainer-hdr" onclick="toggleExplainer()">
+      <span style="font-size:16px">📖</span>
+      <h3>FT Properties Reference — What each action does &amp; what to expect</h3>
+      <span class="toggle-arrow">▼</span>
+    </div>
+    <div class="explainer-body" id="explainerBody">
+      <div class="exp-grid">
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--cyan)">1</span><span class="exp-title">Shift</span></div>
+          <p class="exp-desc">Translates the image by (Δx, Δy) pixels using circular (wrap-around) boundary. This is the FT <em>shift theorem</em>.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body">Image slides left/right and up/down. Pixels that go off one edge reappear on the opposite side.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">Magnitude is <strong>unchanged</strong>. Phase gains a linear ramp:<br><span class="exp-formula">e^(-j2π(uΔx+vΔy))</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--purple)">2</span><span class="exp-title">Complex Exponential</span></div>
+          <p class="exp-desc">Multiplies each pixel by a complex sinusoid e^(j2π(u₀x/W + v₀y/H)). This is the FT <em>modulation theorem</em> — the dual of the shift theorem.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body">Image appears to oscillate in brightness as a complex wave. Real part looks like a cosine-modulated image. Visually creates stripes.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">The entire FT spectrum <strong>shifts</strong> by (u₀, v₀). The DC (bright centre dot) moves to a new frequency.<br><span class="exp-formula">F(u-u₀, v-v₀)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--green)">3</span><span class="exp-title">Stretch / Scale</span></div>
+          <p class="exp-desc">Resizes the image by independent horizontal and vertical scale factors. Uses the FT <em>scaling theorem</em>: stretching in space compresses in frequency.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body">Image zooms in or out independently on each axis. Result is zero-padded / cropped to keep the original canvas size.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">FT stretches in the <strong>opposite</strong> direction with amplitude rescaling:<br><span class="exp-formula">F(u/aˣ, v/aʸ) / |aˣ·aʸ|</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--amber)">4</span><span class="exp-title">Mirror / Duplicate</span></div>
+          <p class="exp-desc">Duplicates and flips the image along an axis to create a symmetric tile. Horizontal creates a ←|→ mirror; Vertical creates a ↑|↓ mirror; Both creates a 2×2 kaleidoscope.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body">Image doubles in size (or quadruples for Both) forming a symmetric composition around the mirror axis.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">FT gains conjugate symmetry. Magnitude becomes symmetric; the spectrum compresses to half the bandwidth along the mirrored axis.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--pink)">5</span><span class="exp-title">Even / Odd</span></div>
+          <p class="exp-desc">Decomposes the image into its <em>even part</em> f_e = [f(x)+f(−x)]/2 or <em>odd part</em> f_o = [f(x)−f(−x)]/2 around the image centre using a 180° rotation.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body"><strong>Even</strong>: symmetric 180° rotation blend — half-brightness image that looks like a double exposure.<br><strong>Odd</strong>: antisymmetric — edges and transitions, centre often ~zero.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body"><strong>Even</strong> → FT is <strong>purely real</strong> (imaginary ≈ 0).<br><strong>Odd</strong> → FT is <strong>purely imaginary</strong> (real ≈ 0).<br><span class="exp-formula">Even ↔ Re{F}, Odd ↔ jIm{F}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--red)">6</span><span class="exp-title">Rotate</span></div>
+          <p class="exp-desc">Rotates the image by θ degrees counter-clockwise via bilinear interpolation. Canvas can expand to fit all rotated pixels.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body">Image tilts by θ°. With expand=ON the canvas grows to fit the rotated bounding box; with expand=OFF corners are clipped.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">The FT <strong>also rotates by θ°</strong> — rotation in space is rotation in frequency. The ring-like structure of the spectrum rotates in place.<br><span class="exp-formula">F(u cosθ + v sinθ, …)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--cyan)">7</span><span class="exp-title">Differentiate</span></div>
+          <p class="exp-desc">Computes the spatial derivative using the FT <em>differentiation property</em>: multiplying the spectrum by j2πu (or j2πv) and inverting.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body"><strong>∂/∂x</strong>: vertical edges become bright, flat regions go dark.<br><strong>∂/∂y</strong>: horizontal edges highlighted.<br><strong>|∇|</strong>: all edges (classic edge detector).</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">Spectrum is multiplied by the ramp filter — <strong>high frequencies amplified, DC = 0</strong>. Looks like a white ring stronger at the edges.<br><span class="exp-formula">j·2π·u · F(u,v)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--purple)">8</span><span class="exp-title">Integrate</span></div>
+          <p class="exp-desc">Computes the cumulative integral (anti-derivative) using the FT <em>integration property</em>: dividing the spectrum by j2πu. DC is forced to zero to avoid the singularity at u=0.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body">Image looks <strong>blurred and smeared</strong> along the integration direction — bright regions "bleed" into neighbouring areas. It is the opposite of differentiation.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">Spectrum divided by ramp — <strong>low frequencies boosted, high frequencies suppressed</strong>. Looks like a concentrated bright centre spot.<br><span class="exp-formula">F(u,v) / j·2π·u</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--green)">9</span><span class="exp-title">2D Window</span></div>
+          <p class="exp-desc">Multiplies the image element-wise by a smooth 2D window function centred at (cx, cy). Controls spectral leakage when treating the image as a periodic signal.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
+              <div class="exp-domain-body"><strong>Rectangular</strong>: hard crop — outside is black.<br><strong>Gaussian</strong>: smooth fade to black from centre.<br><strong>Hamming/Hanning</strong>: cosine-shaped taper, nearly zero at edges.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">The FT is <strong>convolved with the window's own transform</strong>. Rectangular → sinc ripples (leakage). Hanning/Hamming → much cleaner spectrum with suppressed side-lobes.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--amber)">10</span><span class="exp-title">Repeated FFT</span></div>
+          <p class="exp-desc">Applies the FFT N times in sequence. The DFT is a <em>cyclic operator of period 4</em> — applying it 4 times returns the original signal.</p>
+          <div class="exp-domains">
+            <div class="exp-domain">
+              <div class="exp-domain-title sp">SPATIAL OUTPUT (cycle)</div>
+              <div class="exp-domain-body"><strong>N=1</strong>: frequency spectrum.<br><strong>N=2</strong>: time-reversed original f(−x,−y) — image flipped 180°.<br><strong>N=3</strong>: inverse FT — complex conjugate spectrum.<br><strong>N=4</strong>: back to original.</div>
+            </div>
+            <div class="exp-domain">
+              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
+              <div class="exp-domain-body">Each FFT application on the result produces a new spectrum of the current signal. Watch the magnitude collapse and re-emerge through the 4-step cycle.</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- .exp-grid -->
+    </div><!-- .explainer-body -->
+  </div><!-- .explainer-panel -->
+
   <!-- Dynamic Params Panel -->
   <div class="params-panel" id="paramsPanel">
+    <span class="params-title">Action Parameters</span>
 
-    <!-- Shift -->
+    <!-- 1. Shift -->
     <div class="pgroup" id="pg-shift">
       <div class="prow">
         <label>Horizontal Shift (px)</label>
         <input type="range" min="-256" max="256" value="0" id="shiftX"
-               oninput="document.getElementById('shiftXv').textContent=this.value; Emp.p.shiftX=+this.value">
-        <span class="pval" id="shiftXv">0</span>
+               oninput="document.getElementById('shiftXv').textContent=this.value+'px'; Emp.p.shiftX=+this.value">
+        <span class="pval" id="shiftXv">0px</span>
       </div>
       <div class="prow">
         <label>Vertical Shift (px)</label>
         <input type="range" min="-256" max="256" value="0" id="shiftY"
-               oninput="document.getElementById('shiftYv').textContent=this.value; Emp.p.shiftY=+this.value">
-        <span class="pval" id="shiftYv">0</span>
+               oninput="document.getElementById('shiftYv').textContent=this.value+'px'; Emp.p.shiftY=+this.value">
+        <span class="pval" id="shiftYv">0px</span>
       </div>
+      <div class="pnote">FT shift theorem: spatial shift → phase ramp e^(-j2π(u·Δx+v·Δy)) in frequency</div>
     </div>
 
-    <!-- Complex Exp -->
+    <!-- 2. Complex Exp -->
     <div class="pgroup hidden" id="pg-complex_exp">
       <div class="prow">
-        <label>Frequency u₀</label>
+        <label>Frequency u₀ (horizontal)</label>
         <input type="range" min="-128" max="128" value="0" id="cexpU"
                oninput="document.getElementById('cexpUv').textContent=this.value; Emp.p.cexpU=+this.value">
         <span class="pval" id="cexpUv">0</span>
       </div>
       <div class="prow">
-        <label>Frequency v₀</label>
+        <label>Frequency v₀ (vertical)</label>
         <input type="range" min="-128" max="128" value="0" id="cexpV"
                oninput="document.getElementById('cexpVv').textContent=this.value; Emp.p.cexpV=+this.value">
         <span class="pval" id="cexpVv">0</span>
       </div>
-      <div class="pnote">e^(j·2π·(u₀x/W + v₀y/H)) — shifts FT spectrum</div>
+      <div class="pnote">Multiply by e^(j·2π·(u₀x/W + v₀y/H)) → circular shift of FT spectrum by (u₀, v₀)</div>
     </div>
 
-    <!-- Stretch -->
+    <!-- 3. Stretch -->
     <div class="pgroup hidden" id="pg-stretch">
       <div class="prow">
         <label>Horizontal Factor</label>
-        <input type="range" min="0.1" max="5" step="0.1" value="1" id="stretchX"
-               oninput="document.getElementById('stretchXv').textContent=(+this.value).toFixed(1)+'×'; Emp.p.stretchX=+this.value">
-        <span class="pval" id="stretchXv">1.0×</span>
+        <input type="range" min="0.1" max="5" step="0.05" value="1" id="stretchX"
+               oninput="document.getElementById('stretchXv').textContent=(+this.value).toFixed(2)+'×'; Emp.p.stretchX=+this.value">
+        <span class="pval" id="stretchXv">1.00×</span>
       </div>
       <div class="prow">
         <label>Vertical Factor</label>
-        <input type="range" min="0.1" max="5" step="0.1" value="1" id="stretchY"
-               oninput="document.getElementById('stretchYv').textContent=(+this.value).toFixed(1)+'×'; Emp.p.stretchY=+this.value">
-        <span class="pval" id="stretchYv">1.0×</span>
+        <input type="range" min="0.1" max="5" step="0.05" value="1" id="stretchY"
+               oninput="document.getElementById('stretchYv').textContent=(+this.value).toFixed(2)+'×'; Emp.p.stretchY=+this.value">
+        <span class="pval" id="stretchYv">1.00×</span>
       </div>
+      <div class="pnote">Scaling duality: stretching spatial ×a → compressing frequency ÷a</div>
     </div>
 
-    <!-- Mirror -->
+    <!-- 4. Mirror -->
     <div class="pgroup hidden" id="pg-mirror">
       <div class="prow">
         <label>Mirror Axis</label>
         <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.mirrorAxis='horizontal'; selectSeg(this)">Horizontal</button>
-          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='vertical';   selectSeg(this)">Vertical</button>
-          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='both';       selectSeg(this)">Both</button>
+          <button class="seg-btn on" onclick="Emp.p.mirrorAxis='horizontal'; selectSeg(this)">Horizontal →|←</button>
+          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='vertical';   selectSeg(this)">Vertical ↕</button>
+          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='both';       selectSeg(this)">Both (2×2 tile)</button>
         </div>
       </div>
+      <div class="pnote">Mirroring creates symmetric signals with specific FT conjugate symmetry properties</div>
     </div>
 
-    <!-- Even/Odd -->
+    <!-- 5. Even/Odd -->
     <div class="pgroup hidden" id="pg-even_odd">
       <div class="prow">
         <label>Symmetry Type</label>
         <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.symmetry='even'; selectSeg(this)">Even  f(x)=f(–x)</button>
-          <button class="seg-btn"   onclick="Emp.p.symmetry='odd';  selectSeg(this)">Odd   f(x)=–f(–x)</button>
+          <button class="seg-btn on" onclick="Emp.p.symmetry='even'; selectSeg(this)">Even  [f+f(−x)]/2</button>
+          <button class="seg-btn"   onclick="Emp.p.symmetry='odd';  selectSeg(this)">Odd  [f−f(−x)]/2</button>
         </div>
       </div>
-      <div class="pnote">Even → purely real FT; Odd → purely imaginary FT</div>
+      <div class="pnote">
+        Even → FT is purely real (imaginary = 0) &nbsp;|&nbsp; Odd → FT is purely imaginary (real = 0)
+      </div>
     </div>
 
-    <!-- Rotate -->
+    <!-- 6. Rotate -->
     <div class="pgroup hidden" id="pg-rotate">
       <div class="prow">
-        <label>Rotation Angle (CCW)</label>
+        <label>Rotation Angle (CCW, degrees)</label>
         <input type="range" min="0" max="360" value="0" id="rotateAngle"
                oninput="document.getElementById('rotateV').textContent=this.value+'°'; Emp.p.rotateAngle=+this.value">
         <span class="pval" id="rotateV">0°</span>
       </div>
       <div class="prow">
-        <label>Expand Canvas</label>
-        <label class="toggle"><input type="checkbox" id="rotExpand" checked onchange="Emp.p.expandCanvas=this.checked"><span class="tslider"></span></label>
+        <label>Expand Canvas to Fit</label>
+        <label class="toggle">
+          <input type="checkbox" id="rotExpand" checked onchange="Emp.p.expandCanvas=this.checked">
+          <span class="tslider"></span>
+        </label>
       </div>
+      <div class="pnote">Rotation duality: rotating spatial by θ rotates its FT by the same θ</div>
     </div>
 
-    <!-- Differentiate -->
+    <!-- 7. Differentiate -->
     <div class="pgroup hidden" id="pg-differentiate">
       <div class="prow">
         <label>Direction</label>
         <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.diffDir='x';    selectSeg(this)">X (Horizontal)</button>
-          <button class="seg-btn"   onclick="Emp.p.diffDir='y';    selectSeg(this)">Y (Vertical)</button>
-          <button class="seg-btn"   onclick="Emp.p.diffDir='both'; selectSeg(this)">Both (|∇|)</button>
+          <button class="seg-btn on" onclick="Emp.p.diffDir='x';    selectSeg(this)">∂/∂x Horizontal</button>
+          <button class="seg-btn"   onclick="Emp.p.diffDir='y';    selectSeg(this)">∂/∂y Vertical</button>
+          <button class="seg-btn"   onclick="Emp.p.diffDir='both'; selectSeg(this)">|∇| Gradient Mag.</button>
         </div>
       </div>
-      <div class="pnote">∂/∂x via FT property: F(u)·j2πu</div>
+      <div class="pnote">FT differentiation: ∂/∂x f ↔ j·2π·u·F(u,v) — edge detection via frequency multiplication</div>
     </div>
 
-    <!-- Integrate -->
+    <!-- 8. Integrate -->
     <div class="pgroup hidden" id="pg-integrate">
       <div class="prow">
         <label>Direction</label>
         <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.intDir='x'; selectSeg(this)">X (Horizontal)</button>
-          <button class="seg-btn"   onclick="Emp.p.intDir='y'; selectSeg(this)">Y (Vertical)</button>
+          <button class="seg-btn on" onclick="Emp.p.intDir='x'; selectSeg(this)">∫ dx Horizontal</button>
+          <button class="seg-btn"   onclick="Emp.p.intDir='y'; selectSeg(this)">∫ dy Vertical</button>
         </div>
       </div>
-      <div class="pnote">∫f dx via FT property: F(u)/(j2πu), DC removed</div>
+      <div class="pnote">FT integration: ∫f dx ↔ F(u,v)/(j·2πu) — DC component removed to avoid singularity</div>
     </div>
 
-    <!-- Window -->
+    <!-- 9. Window -->
     <div class="pgroup hidden" id="pg-window">
       <div class="prow">
         <label>Window Type</label>
@@ -725,7 +1362,7 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
         </div>
       </div>
       <div class="prow" id="sigmaRow">
-        <label>Sigma (σ)</label>
+        <label>Gaussian Sigma (σ)</label>
         <input type="range" min="1" max="250" value="50" id="winSigma"
                oninput="document.getElementById('winSigmaV').textContent=this.value; Emp.p.windowSigma=+this.value">
         <span class="pval" id="winSigmaV">50</span>
@@ -743,27 +1380,30 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
         <span class="pval" id="winHv">256</span>
       </div>
       <div class="prow">
-        <label>Center X</label>
+        <label>Center X (px)</label>
         <input type="range" min="0" max="512" value="128" id="winCX"
                oninput="document.getElementById('winCXv').textContent=this.value; Emp.p.windowCX=+this.value">
         <span class="pval" id="winCXv">128</span>
       </div>
       <div class="prow">
-        <label>Center Y</label>
+        <label>Center Y (px)</label>
         <input type="range" min="0" max="512" value="128" id="winCY"
                oninput="document.getElementById('winCYv').textContent=this.value; Emp.p.windowCY=+this.value">
         <span class="pval" id="winCYv">128</span>
       </div>
+      <div class="pnote">Windowing reduces spectral leakage — Hanning/Hamming offer better side-lobe attenuation than Rectangular</div>
     </div>
 
-    <!-- FT Repeat -->
+    <!-- 10. FT Repeat -->
     <div class="pgroup hidden" id="pg-ft_repeat">
       <div class="prow">
-        <label>Number of FFT Applications</label>
-        <input type="number" min="1" max="8" value="1" class="num-in" id="ftRepeatCount"
+        <label>Number of FFT Applications (N)</label>
+        <input type="number" min="1" max="12" value="1" class="num-in" id="ftRepeatCount"
                onchange="Emp.p.ftRepeatCount=+this.value">
       </div>
-      <div class="pnote">FFT⁴ = identity · FFT² = time-reversal · cycle period = 4</div>
+      <div class="pnote">
+        FFT cycle (period 4): N=1 → spectrum · N=2 → time-reversal · N=3 → inverse transform · N=4 → identity
+      </div>
     </div>
   </div>
 
@@ -781,18 +1421,26 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
           <option value="real">Real</option>
           <option value="imaginary">Imaginary</option>
         </select>
-        <button class="open-btn" ondblclick="Emp.open()" title="Double-click to open">⊕</button>
+        <button class="open-btn" onclick="Emp.open()" title="Open image">⊕</button>
       </div>
       <div class="emp-display" id="empDisp-spatialOrig" ondblclick="Emp.open()">
         <canvas id="emp-c-spatialOrig"></canvas>
-        <div class="vp-ph"><span class="phi">⊕</span><span>Double-click to open</span></div>
+        <div class="vp-ph" id="empUploadZone">
+          <div class="emp-upload-zone" onclick="Emp.open()">
+            <span class="uz-icon">🖼</span>
+            <span class="uz-title">No image loaded</span>
+            <span class="uz-sub">Upload a grayscale or color image to begin</span>
+            <button class="uz-btn" onclick="event.stopPropagation(); Emp.open()">⊕ Upload Image</button>
+            <span class="uz-sub" style="font-size:10px; color:var(--text-xs)">or double-click anywhere here</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Spatial Result -->
     <div class="emp-card">
       <div class="emp-card-hdr">
-        <span class="dtag sp" id="tag-spatialResult">SPATIAL</span>
+        <span class="dtag sp2" id="tag-spatialResult">SPATIAL</span>
         <span class="emp-card-title">After Action</span>
         <select class="sel-sm" onchange="Emp.updateView('spatialResult',this.value)">
           <option value="image">Image</option>
@@ -804,7 +1452,7 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
       </div>
       <div class="emp-display" id="empDisp-spatialResult">
         <canvas id="emp-c-spatialResult"></canvas>
-        <div class="vp-ph"><span class="phi">⊙</span><span>Result appears here</span></div>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Result appears here after Apply</span></div>
       </div>
     </div>
 
@@ -818,32 +1466,49 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
           <option value="phase">Phase</option>
           <option value="real">Real</option>
           <option value="imaginary">Imaginary</option>
+          <option value="image">|real|</option>
         </select>
       </div>
       <div class="emp-display" id="empDisp-freqOrig">
         <canvas id="emp-c-freqOrig"></canvas>
-        <div class="vp-ph"><span class="phi">◈</span><span>FT appears here</span></div>
+        <div class="vp-ph"><span class="phi">◈</span><span>FT appears after image load</span></div>
       </div>
     </div>
 
     <!-- Freq Result -->
     <div class="emp-card">
       <div class="emp-card-hdr">
-        <span class="dtag fr" id="tag-freqResult">FREQUENCY</span>
+        <span class="dtag fr2" id="tag-freqResult">FREQUENCY</span>
         <span class="emp-card-title">FT After Action</span>
         <select class="sel-sm" onchange="Emp.updateView('freqResult',this.value)">
           <option value="magnitude">Magnitude</option>
           <option value="phase">Phase</option>
           <option value="real">Real</option>
           <option value="imaginary">Imaginary</option>
+          <option value="image">|real|</option>
         </select>
       </div>
       <div class="emp-display" id="empDisp-freqResult">
         <canvas id="emp-c-freqResult"></canvas>
-        <div class="vp-ph"><span class="phi">◈</span><span>FT Result appears here</span></div>
+        <div class="vp-ph"><span class="phi">◈</span><span>FT result appears after Apply</span></div>
       </div>
     </div>
   </section>
+
+  <!-- Emphasizer Upload Bar (always visible at bottom) -->
+  <div style="display:flex; align-items:center; gap:12px; padding:12px 16px;
+              background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-lg);
+              margin-top:14px;">
+    <span style="font-size:11px; color:var(--text-dim); flex:1">
+      Load an image to use all FT property actions above
+    </span>
+    <button class="btn-prim" onclick="Emp.open()" id="empUploadBtn">
+      ⊕ Upload Image for Emphasizer
+    </button>
+    <button class="btn-ghost" onclick="Emp.open()" id="empReplaceBtn" style="display:none">
+      ↺ Replace Image
+    </button>
+  </div>
 
   <input type="file" id="empFile" accept="image/*" style="display:none" onchange="Emp.onFile(event)">
 </main>
@@ -860,52 +1525,106 @@ input[type=range] { flex:1; accent-color:var(--cyan); height:3px; cursor:pointer
 // ══════════════════════════════════════════════════════════
 //  Backend API bridge
 // ══════════════════════════════════════════════════════════
+// ── Backend base URL ───────────────────────────────────────────
+// If the page is served from a different port than Flask (e.g. PyCharm
+// live server on :63342 vs Flask on :5000), set FLASK_PORT below.
+// If you open the page directly from Flask (:5000) leave it as-is —
+// the empty string will use the same origin automatically.
+const FLASK_PORT = 5000;   // ← change only if Flask runs on a different port
+const API_BASE = (window.location.port == FLASK_PORT || window.location.port === '')
+  ? ''                                    // same origin — use relative URLs
+  : `http://localhost:${FLASK_PORT}`;     // cross-origin — prepend Flask URL
+
 const Backend = {
-  _slow: false,
-  _delay: 3000,
+  _slow: false, _delay: 3000,
   setSlowMode(v)  { this._slow  = v },
   setDelay(v)     { this._delay = v },
 
   async post(ep, body) {
-    const res = await fetch(`/api/${ep}`, {
+    const res = await fetch(`${API_BASE}/api/${ep}`, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ...body, slowMode: this._slow, delay: this._delay }),
+      body: JSON.stringify({ ...body, slowMode:this._slow, delay:this._delay }),
     });
-    if (!res.ok) throw new Error(`${ep} → ${res.status}: ${await res.text()}`);
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(`${ep} → ${res.status}: ${err}`);
+    }
     return res.json();
   },
 
   async upload(ep, file) {
     const fd = new FormData(); fd.append('image', file);
-    const res = await fetch(`/api/${ep}`, { method:'POST', body: fd });
+    const res = await fetch(`${API_BASE}/api/${ep}`, { method:'POST', body: fd });
     if (!res.ok) throw new Error(`upload ${ep} → ${res.status}`);
     return res.json();
   },
 
   async mixPost(body, signal) {
-    const res = await fetch('/api/mixer/mix', {
+    const res = await fetch(`${API_BASE}/api/mixer/mix`, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ...body, slowMode: this._slow, delay: this._delay }),
+      body: JSON.stringify({ ...body, slowMode:this._slow, delay:this._delay }),
       signal,
     });
     if (!res.ok) throw new Error(`mix → ${res.status}: ${await res.text()}`);
     return res.json();
   },
+
+  // Check if the Flask backend is reachable
+  async ping() {
+    try {
+      const r = await fetch(`${API_BASE}/health`, { method:'GET', signal: AbortSignal.timeout(3000) });
+      return r.ok;
+    } catch { return false; }
+  },
 };
 
 // ══════════════════════════════════════════════════════════
-//  Utility: draw dataURL into canvas, hide placeholder
+//  Toast
+// ══════════════════════════════════════════════════════════
+function toast(msg, type='inf', ms=3200) {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="tdot"></span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+
+// ══════════════════════════════════════════════════════════
+//  Canvas helpers
 // ══════════════════════════════════════════════════════════
 function drawToCanvas(canvasId, dataUrl) {
   return new Promise((res, rej) => {
-    const c = document.getElementById(canvasId);
-    if (!c) return rej(new Error('Canvas not found: ' + canvasId));
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return rej(new Error(`Canvas not found: ${canvasId}`));
+    const ctx = canvas.getContext('2d');
     const img = new Image();
     img.onload = () => {
-      c.width = img.width; c.height = img.height;
-      c.getContext('2d').drawImage(img, 0, 0);
-      const ph = c.closest('[class*="display"]')?.querySelector('.vp-ph');
+      canvas.width  = img.naturalWidth  || 64;
+      canvas.height = img.naturalHeight || 64;
+      // Apply brightness/contrast filter
+      const bc = canvas._bc || {b:0, c:0};
+      ctx.filter = `brightness(${100 + bc.b}%) contrast(${100 + bc.c}%)`;
+      ctx.drawImage(img, 0, 0);
+      ctx.filter = 'none';
+      canvas._lastUrl = dataUrl;
+
+      const ph = canvas.parentElement.querySelector('.vp-ph');
       if (ph) ph.style.display = 'none';
+
+      // If the image is all-black (blank PNG ≤ 250 chars base64),
+      // show a "zero result" overlay instead of a silent black panel.
+      // 250 chars covers the minimal valid PNG base64 for blank images.
+      if (dataUrl.length < 250) {
+        // Draw a subtle "ZERO" indicator on the canvas
+        ctx.fillStyle = 'rgba(248,113,113,0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#f87171';
+        ctx.font = `bold ${Math.max(10, canvas.width * 0.12)}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('∅ zero', canvas.width / 2, canvas.height / 2);
+      }
       res();
     };
     img.onerror = rej;
@@ -913,200 +1632,240 @@ function drawToCanvas(canvasId, dataUrl) {
   });
 }
 
-// ══════════════════════════════════════════════════════════
-//  Toast
-// ══════════════════════════════════════════════════════════
-function toast(msg, type='inf', ms=3500) {
-  const c = document.getElementById('toastWrap');
-  const t = document.createElement('div');
-  t.className = `toast ${type}`;
-  t.innerHTML = `<span class="tdot"></span><span>${msg}</span>`;
-  c.appendChild(t);
-  setTimeout(() => {
-    t.style.transition = 'opacity .25s, transform .25s';
-    t.style.opacity = '0'; t.style.transform = 'translateX(16px)';
-    setTimeout(() => t.remove(), 260);
-  }, ms);
-}
-
+// Segment button selection helper
 function selectSeg(btn) {
   btn.closest('.seg').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('on'));
   btn.classList.add('on');
 }
 
+// Show/hide Gaussian sigma param
 function showWinSigma(show) {
   document.getElementById('sigmaRow').style.display = show ? 'flex' : 'none';
 }
 
 // ══════════════════════════════════════════════════════════
-//  Brightness/Contrast dragging helper
+//  Brightness / Contrast drag
 // ══════════════════════════════════════════════════════════
 function initBC(el) {
-  let drag=false, sx=0, sy=0, br=0, ct=1;
+  let dragging = false, sx, sy, sb = 0, sc = 0;
+  const canvas = el.querySelector('canvas');
+  if (!canvas) return;
+
   el.addEventListener('mousedown', e => {
-    if (e.button) return;
-    drag=true; sx=e.clientX; sy=e.clientY; el.classList.add('dragging');
+    if (e.button !== 0) return;
+    dragging = true;
+    sx = e.clientX; sy = e.clientY;
+    sb = (canvas._bc?.b ?? 0);
+    sc = (canvas._bc?.c ?? 0);
+    el.classList.add('dragging');
+    e.preventDefault();
   });
   window.addEventListener('mousemove', e => {
-    if (!drag) return;
-    br += -(e.clientY - sy)/100; ct = Math.max(.1, ct + (e.clientX - sx)/100);
-    sx=e.clientX; sy=e.clientY;
-    const c = el.querySelector('canvas');
-    if (c) c.style.filter = `brightness(${1+br}) contrast(${ct})`;
+    if (!dragging) return;
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    const b = Math.max(-100, Math.min(200, sb + dy * -.5));
+    const c = Math.max(-100, Math.min(200, sc + dx * .5));
+    canvas._bc = {b, c};
+    if (canvas._lastUrl) {
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        canvas.width  = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        ctx.filter = `brightness(${100 + b}%) contrast(${100 + c}%)`;
+        ctx.drawImage(img, 0, 0);
+        ctx.filter = 'none';
+      };
+      img.src = canvas._lastUrl;
+    }
   });
-  window.addEventListener('mouseup', () => { if (drag) { drag=false; el.classList.remove('dragging') } });
+  window.addEventListener('mouseup', () => {
+    if (dragging) { dragging = false; el.classList.remove('dragging') }
+  });
 }
 
 // ══════════════════════════════════════════════════════════
-//  PART A — Mixer
+//  PART A — MIXER
 // ══════════════════════════════════════════════════════════
 const MixerState = {
-  images: [null,null,null,null],
-  ftMode: ['magnitude','magnitude','magnitude','magnitude'],
-  weights: [1,1,1,1],
-  regions: ['inner','inner','inner','inner'],
-  regionSize: 50,
-  outputPort: 1,
+  images:        [null, null, null, null],
+  weights:       [1.0, 1.0, 1.0, 1.0],
+  regions:       ['inner', 'inner', 'inner', 'inner'],
+  regionSize:    50,
   componentMode: 'mag_phase',
-  resizePolicy: 'smallest',
-  keepAspect: true,
-  abort: null,
-  activeSlot: 0,
+  resizePolicy:  'smallest',
+  keepAspect:    true,
+  outputPort:    1,
+  abort:         null,
 };
 
-// Build 4 viewport cards dynamically
+const SLOT_COLORS = ['var(--cyan)', 'var(--amber)', 'var(--green)', 'var(--purple)'];
+const SLOT_NUMS   = ['n1','n2','n3','n4'];
+
 function buildViewports() {
   const grid = document.getElementById('vpGrid');
   grid.innerHTML = '';
   for (let i = 0; i < 4; i++) {
-    const card = document.createElement('div');
-    card.className = 'vp-card';
-    card.id = `vp-${i}`;
-    card.innerHTML = `
+    const idx = i;
+    grid.innerHTML += `
+    <div class="vp-card" id="vpCard${i}">
       <div class="vp-hdr">
-        <span class="vp-title">Image ${i+1}</span>
-        <select class="sel-sm" onchange="Mixer.ftChange(${i},this.value)">
-          <option value="magnitude">FT Magnitude</option>
-          <option value="phase">FT Phase</option>
-          <option value="real">FT Real</option>
-          <option value="imaginary">FT Imaginary</option>
-        </select>
+        <span class="vp-num ${SLOT_NUMS[i]}">${i+1}</span>
+        <span class="vp-title">Image Slot ${i+1}</span>
+        <span class="vp-size" id="vpSize${i}">—</span>
       </div>
       <div class="vp-displays">
-        <div class="vp-display vp-img" id="vpImg-${i}" ondblclick="Mixer.open(${i})" title="Double-click to open">
-          <div class="vp-ph"><span class="phi">⊕</span><span>Double-click to open</span></div>
-          <canvas id="canvas-img-${i}"></canvas>
-          <div class="bchint">↕ Brightness &nbsp;↔ Contrast</div>
-        </div>
-        <div class="vp-display vp-ft" id="vpFT-${i}">
-          <canvas id="canvas-ft-${i}"></canvas>
-          <div class="vp-ph small"><span>FT Component</span></div>
-          <div class="ft-overlay" id="fto-${i}">
-            <canvas class="rcanvas" id="rcanvas-${i}"></canvas>
+        <!-- Image display -->
+        <div class="vp-display vp-img" id="vpImgDisp${i}" ondblclick="Mixer.openSlot(${i})">
+          <canvas id="vp-img-canvas-${i}" style="width:100%;height:100%;display:block;object-fit:contain"></canvas>
+          <div class="vp-ph">
+            <span class="phi">⊕</span>
+            <span>Click button below<br>or double-click here</span>
           </div>
+        </div>
+        <!-- FT component display with region overlay -->
+        <div class="vp-display" id="vpFtDisp${i}">
+          <canvas id="vp-ft-canvas-${i}" style="width:100%;height:100%;display:block;object-fit:contain"></canvas>
+          <canvas class="ft-overlay rcanvas" id="vp-region-canvas-${i}"></canvas>
+          <div class="vp-ph"><span class="phi">◈</span><span>FT component</span></div>
         </div>
       </div>
       <div class="vp-ctrl">
-        <div class="slider-row">
-          <label>Weight <span id="wv-${i}">1.00</span></label>
-          <input type="range" min="0" max="2" step="0.01" value="1"
-                 oninput="MixerState.weights[${i}]=+this.value; document.getElementById('wv-${i}').textContent=(+this.value).toFixed(2)">
+        <div class="ctrl-row">
+          <span class="ctrl-lbl">Component</span>
+          <select class="sel-sm" onchange="Mixer.onComponentChange(${i}, this.value)">
+            <option value="magnitude">FT Magnitude</option>
+            <option value="phase">FT Phase</option>
+            <option value="real">FT Real</option>
+            <option value="imaginary">FT Imaginary</option>
+          </select>
         </div>
-        <div class="region-row">
-          <span class="tlbl">Region</span>
+        <div class="ctrl-row">
+          <span class="ctrl-lbl">Weight</span>
+          <input type="range" min="0" max="2" step="0.05" value="1"
+                 oninput="document.getElementById('wv${i}').textContent=(+this.value).toFixed(2)+'×'; MixerState.weights[${i}]=+this.value">
+          <span class="sv" id="wv${i}">1.00×</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-lbl">Region</span>
           <div class="seg sm">
-            <button class="seg-btn on" onclick="Mixer.setRegion(${i},'inner',this)">Inner</button>
-            <button class="seg-btn"   onclick="Mixer.setRegion(${i},'outer',this)">Outer</button>
+            <button class="seg-btn on" onclick="MixerState.regions[${i}]='inner'; selectSeg(this); Mixer.redrawRegions()">Inner (Low)</button>
+            <button class="seg-btn"   onclick="MixerState.regions[${i}]='outer'; selectSeg(this); Mixer.redrawRegions()">Outer (High)</button>
           </div>
-          <label>Size <span id="rv-${i}">50%</span></label>
-          <input type="range" min="5" max="95" value="50"
-                 oninput="MixerState.regionSize=+this.value; document.querySelectorAll('[id^=rv-]').forEach(s=>s.textContent=this.value+'%')">
         </div>
-      </div>`;
-    grid.appendChild(card);
-    initBC(card.querySelector(`#vpImg-${i}`));
-    initRegionDraw(i);
+        <button class="upload-btn" id="upBtn${i}" onclick="Mixer.openSlot(${i})">
+          <span class="u-icon">⊕</span> Upload Image ${i+1}
+        </button>
+      </div>
+    </div>`;
   }
+  // Init BC and region canvas for each slot
+  for (let i = 0; i < 4; i++) {
+    initBC(document.getElementById(`vpImgDisp${i}`));
+    initBC(document.getElementById(`vpFtDisp${i}`));
+  }
+  // File input events
+  document.getElementById('mixerFile').addEventListener('change', e => {
+    Mixer.onFile(e);
+  });
 }
 
-function initRegionDraw(i) {
-  const rc = document.getElementById(`rcanvas-${i}`);
-  if (!rc) return;
-  const ctx = rc.getContext('2d');
-  let drag=false, sx=0, sy=0;
-  rc.addEventListener('mousedown', e => {
-    drag=true; const r=rc.getBoundingClientRect();
-    sx=e.clientX-r.left; sy=e.clientY-r.top;
-  });
-  rc.addEventListener('mousemove', e => {
-    if (!drag) return;
-    const r=rc.getBoundingClientRect(); const ex=e.clientX-r.left, ey=e.clientY-r.top;
-    rc.width=r.width; rc.height=r.height;
-    ctx.clearRect(0,0,rc.width,rc.height);
-    const inner = MixerState.regions[i]==='inner';
-    ctx.fillStyle   = inner ? 'rgba(0,240,255,.15)' : 'rgba(255,107,43,.15)';
-    ctx.strokeStyle = inner ? '#00f0ff'             : '#ff6b2b';
-    ctx.lineWidth=1.5; ctx.setLineDash(inner?[]:[5,3]);
-    ctx.fillRect(sx,sy,ex-sx,ey-sy); ctx.strokeRect(sx,sy,ex-sx,ey-sy);
-  });
-  rc.addEventListener('mouseup', ()=>drag=false);
-}
-
-function setPort(n, btn) {
-  MixerState.outputPort = n;
-  document.querySelectorAll('.seg-btn[data-port]').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.getElementById('outCard1').classList.toggle('active-port', n===1);
-  document.getElementById('outCard2').classList.toggle('active-port', n===2);
-}
+let _mixerActiveSlot = 0;
 
 const Mixer = {
-  open(i) {
-    MixerState.activeSlot = i;
+  openSlot(idx) {
+    _mixerActiveSlot = idx;
     document.getElementById('mixerFile').click();
   },
 
   async onFile(e) {
-    const f=e.target.files[0]; if(!f) return; e.target.value='';
-    const i = MixerState.activeSlot;
+    const f = e.target.files[0]; if (!f) return; e.target.value = '';
+    const idx = _mixerActiveSlot;
+    toast(`Loading image into slot ${idx+1}…`, 'inf');
     try {
-      toast(`Loading image ${i+1}…`,'inf');
       const r = await Backend.upload('mixer/upload', f);
-      MixerState.images[i] = { id:r.image_id, thumb:r.thumbnail };
-      await drawToCanvas(`canvas-img-${i}`, r.thumbnail);
-      document.getElementById(`canvas-img-${i}`).closest('.vp-display').querySelector('.vp-ph').style.display='none';
-      await this.ftChange(i, MixerState.ftMode[i]);
-      toast(`Image ${i+1} loaded (${r.width}×${r.height})`,'ok');
-    } catch(ex) { toast(`Load error: ${ex.message}`,'err') }
+      MixerState.images[idx] = { id: r.image_id, w: r.width, h: r.height };
+      await drawToCanvas(`vp-img-canvas-${idx}`, r.thumbnail);
+      document.getElementById(`vpSize${idx}`).textContent = `${r.width}×${r.height}`;
+      document.getElementById(`vpCard${idx}`).classList.add('loaded');
+      // Update upload button to show loaded state
+      const upBtn = document.getElementById(`upBtn${idx}`);
+      if (upBtn) {
+        upBtn.classList.add('loaded');
+        upBtn.innerHTML = `<span class="u-icon">✓</span> Slot ${idx+1}: ${r.width}×${r.height} — Click to replace`;
+      }
+      // Load default FT component
+      const ftR = await Backend.post('mixer/ft_component',
+                    { image_id: r.image_id, component: 'magnitude' });
+      await drawToCanvas(`vp-ft-canvas-${idx}`, ftR.data_url);
+      Mixer.redrawRegions();
+      toast(`Slot ${idx+1}: ${r.width}×${r.height}`, 'ok');
+    } catch(ex) { toast(`Load error: ${ex.message}`, 'err') }
   },
 
-  async ftChange(i, comp) {
-    MixerState.ftMode[i] = comp;
-    const img = MixerState.images[i]; if(!img) return;
+  async onComponentChange(idx, component) {
+    const img = MixerState.images[idx];
+    if (!img) return;
     try {
-      const r = await Backend.post('mixer/ft_component', {image_id:img.id, component:comp});
-      await drawToCanvas(`canvas-ft-${i}`, r.data_url);
-      document.getElementById(`canvas-ft-${i}`).closest('.vp-display').querySelector('.vp-ph').style.display='none';
-    } catch(ex) { toast(`FT error: ${ex.message}`,'err') }
+      const r = await Backend.post('mixer/ft_component',
+                  { image_id: img.id, component });
+      await drawToCanvas(`vp-ft-canvas-${idx}`, r.data_url);
+      Mixer.redrawRegions();
+    } catch(ex) { toast(`Component error: ${ex.message}`, 'err') }
   },
 
-  setRegion(i, v, btn) {
-    MixerState.regions[i] = v;
-    btn.closest('.seg').querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('on'));
-    btn.classList.add('on');
+  redrawRegions() {
+    for (let i = 0; i < 4; i++) {
+      const rc = document.getElementById(`vp-region-canvas-${i}`);
+      if (!rc) continue;
+      const parent = rc.parentElement;
+      rc.width  = parent.offsetWidth  || 128;
+      rc.height = parent.offsetHeight || 128;
+      const ctx = rc.getContext('2d');
+      ctx.clearRect(0, 0, rc.width, rc.height);
+      const pct = MixerState.regionSize / 100;
+      const rw  = rc.width  * pct / 2;
+      const rh  = rc.height * pct / 2;
+      const cx  = rc.width  / 2;
+      const cy  = rc.height / 2;
+      const region = MixerState.regions[i];
+
+      ctx.fillStyle   = 'rgba(56,189,248,0.18)';
+      ctx.strokeStyle = 'rgba(56,189,248,0.9)';
+      ctx.lineWidth   = 1.5;
+      ctx.setLineDash([4, 3]);
+
+      if (region === 'inner') {
+        ctx.fillRect(cx - rw, cy - rh, rw * 2, rh * 2);
+        ctx.strokeRect(cx - rw, cy - rh, rw * 2, rh * 2);
+      } else {
+        // Outer: full rect minus inner
+        ctx.fillRect(0, 0, rc.width, rc.height);
+        ctx.clearRect(cx - rw, cy - rh, rw * 2, rh * 2);
+        ctx.strokeRect(0, 0, rc.width, rc.height);
+        ctx.strokeRect(cx - rw, cy - rh, rw * 2, rh * 2);
+      }
+    }
+  },
+
+  highlightPort(port) {
+    document.getElementById('outCard1').classList.toggle('active-port', port === 1);
+    document.getElementById('outCard2').classList.toggle('active-port', port === 2);
   },
 
   async mix() {
     const loaded = MixerState.images.filter(Boolean);
-    if (!loaded.length) { toast('Load at least one image first','err'); return }
+    if (!loaded.length) { toast('Load at least one image first', 'err'); return }
     if (MixerState.abort) MixerState.abort.abort();
     MixerState.abort = new AbortController();
-    const pw=document.getElementById('progWrap');
-    const pb=document.getElementById('progBar');
-    pw.classList.add('active'); pb.style.width='10%';
-    document.getElementById('mixLabel').textContent='⏳ Computing…';
+    const pw = document.getElementById('progWrap');
+    const pb = document.getElementById('progBar');
+    pw.classList.add('active');
+    pb.style.width = '15%';
+    document.getElementById('mixLabel').textContent = '⏳ Computing…';
     const payload = {
-      image_ids:      MixerState.images.map(m=>m?m.id:null),
+      image_ids:      MixerState.images.map(m => m ? m.id : null),
       weights:        MixerState.weights,
       regions:        MixerState.regions,
       region_size:    MixerState.regionSize,
@@ -1115,42 +1874,47 @@ const Mixer = {
       keep_aspect:    MixerState.keepAspect,
     };
     try {
-      pb.style.width='45%';
+      pb.style.width = '50%';
       const r = await Backend.mixPost(payload, MixerState.abort.signal);
-      pb.style.width='100%';
-      setTimeout(()=>pw.classList.remove('active'),500);
+      pb.style.width = '100%';
+      setTimeout(() => pw.classList.remove('active'), 600);
       const port = MixerState.outputPort;
       await drawToCanvas(`out-canvas-${port}`, r.result_data_url);
-      document.getElementById(`outDisp${port}`).querySelector('.vp-ph').style.display='none';
-      toast('Mix complete ✓','ok');
+      document.getElementById(`outDisp${port}`).querySelector('.vp-ph').style.display = 'none';
+      toast('Mix complete ✓', 'ok');
     } catch(ex) {
       pw.classList.remove('active');
-      if (ex.name==='AbortError') toast('Operation cancelled','inf');
-      else toast(`Mix failed: ${ex.message}`,'err');
+      if (ex.name === 'AbortError') toast('Operation cancelled', 'inf');
+      else toast(`Mix failed: ${ex.message}`, 'err');
     } finally {
-      document.getElementById('mixLabel').textContent='▶ Mix & Apply';
+      document.getElementById('mixLabel').textContent = '▶ Mix & Apply';
       MixerState.abort = null;
     }
   },
 
   cancel() {
-    if (MixerState.abort) { MixerState.abort.abort(); toast('Cancelled','inf') }
+    if (MixerState.abort) { MixerState.abort.abort(); toast('Cancelled', 'inf') }
   },
 
-  updateOutput(port, comp) {
-    toast(`Output ${port}: ${comp}`,'inf');
-  },
+  updateOutput(port, comp) { toast(`Output ${port}: showing ${comp}`, 'inf') },
 };
 
 // ══════════════════════════════════════════════════════════
-//  PART B — Emphasizer
+//  PART B — EMPHASIZER
 // ══════════════════════════════════════════════════════════
 const EmpState = {
-  imageId: null,
-  action: 'shift',
-  domain: 'spatial',
-  ftRepeat: 1,
-  viewModes: { spatialOrig:'image', spatialResult:'image', freqOrig:'magnitude', freqResult:'magnitude' },
+  imageId:    null,
+  action:     'shift',
+  domain:     'spatial',
+  ftRepeat:   1,
+  stackMode:  false,          // false = Fresh, true = Stack
+  history:    [],             // [{step, action, domain, params}]
+  viewModes: {
+    spatialOrig:   'image',      // spatial panels default to image view
+    spatialResult: 'image',
+    freqOrig:      'magnitude',  // freq panels MUST default to magnitude — never 'image'
+    freqResult:    'magnitude',  //   because |real(FFT)| is nearly blank
+  },
   abort: null,
 };
 
@@ -1169,78 +1933,202 @@ const Emp = {
   },
   ftRepeat: 1,
 
+  setStackMode(isStack) {
+    EmpState.stackMode = isStack;
+    const bar = document.getElementById('stackBar');
+    if (bar) bar.classList.toggle('hidden', !isStack);
+    if (!isStack) {
+      // When switching back to Fresh, clear history visually
+      this._renderHistory();
+    }
+    toast(isStack ? '⛓ Stack mode — actions will chain' : '🔄 Fresh mode — each action on original', 'inf');
+  },
+
+  clearStack() {
+    if (!EmpState.imageId) return;
+    // Reset transformed back to original on server side by applying a no-op
+    EmpState.history = [];
+    this._renderHistory();
+    // Re-show original in result panels
+    const canvases = ['spatialResult','freqResult'];
+    canvases.forEach(p => {
+      const c = document.getElementById(`emp-c-${p}`);
+      if (c) { const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); c._lastUrl=null; }
+      const ph = document.getElementById(`empDisp-${p}`)?.querySelector('.vp-ph');
+      if (ph) ph.style.display='flex';
+    });
+    // Reload the original into result panels from server
+    Backend.post('emphasizer/apply', {
+      image_id:   EmpState.imageId,
+      action:     'shift',
+      domain:     'spatial',
+      ft_repeat:  1,
+      params:     {shiftX:0, shiftY:0},
+      stack_mode: false,
+    }).then(res => this._renderAll(res)).catch(()=>{});
+    toast('Stack cleared — back to original', 'inf');
+  },
+
+  _renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!list) return;
+    if (!EmpState.history.length) {
+      list.innerHTML = '<span style="font-size:11px;color:var(--text-xs);font-style:italic">No steps yet — click Apply to begin</span>';
+      return;
+    }
+    list.innerHTML = EmpState.history.map((h, i) =>
+      `<span class="history-chip"><span class="step-num">#${i+1}</span><span class="step-action">${h.action}</span><span style="color:var(--text-xs)">(${h.domain})</span></span>`
+    ).join('');
+  },
+
   open() { document.getElementById('empFile').click() },
 
   async onFile(e) {
-    const f=e.target.files[0]; if(!f) return; e.target.value='';
+    const f = e.target.files[0]; if (!f) return; e.target.value = '';
     try {
-      toast('Loading image…','inf');
+      toast('Loading image…', 'inf');
       const r = await Backend.upload('emphasizer/upload', f);
       EmpState.imageId = r.image_id;
       await drawToCanvas('emp-c-spatialOrig', r.thumbnail);
-      const ftR = await Backend.post('emphasizer/ft', {image_id:r.image_id, component:'magnitude'});
+      // Ensure the freqOrig dropdown shows 'magnitude' (the correct default)
+      EmpState.viewModes['freqOrig'] = 'magnitude';
+      const freqOrigSel = document.querySelector('#empDisp-freqOrig')
+                            ?.closest('.emp-card')?.querySelector('select');
+      if (freqOrigSel) freqOrigSel.value = 'magnitude';
+
+      const ftR = await Backend.post('emphasizer/ft',
+                    { image_id: r.image_id, component: 'magnitude' });
       await drawToCanvas('emp-c-freqOrig', ftR.data_url);
-      toast(`Image loaded (${r.width}×${r.height})`,'ok');
-    } catch(ex) { toast(`Load error: ${ex.message}`,'err') }
+      // Clear result panels
+      ['spatialResult','freqResult'].forEach(p => {
+        const c = document.getElementById(`emp-c-${p}`);
+        if (c) {
+          const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+          c._lastUrl = null;
+          const ph = c.parentElement.querySelector('.vp-ph');
+          if (ph) ph.style.display='flex';
+        }
+      });
+      // Swap upload/replace button visibility
+      const upBtn  = document.getElementById('empUploadBtn');
+      const repBtn = document.getElementById('empReplaceBtn');
+      if (upBtn)  upBtn.style.display  = 'none';
+      if (repBtn) repBtn.style.display = 'inline-flex';
+      // Update the header open button hint
+      const openBtn = document.querySelector('.open-btn[onclick="Emp.open()"]');
+      if (openBtn) openBtn.title = 'Replace image';
+      toast(`Image loaded (${r.width}×${r.height})`, 'ok');
+    } catch(ex) { toast(`Load error: ${ex.message}`, 'err') }
   },
 
   onAction(action) {
     EmpState.action = action;
-    document.querySelectorAll('.pgroup').forEach(g=>g.classList.add('hidden'));
+    document.querySelectorAll('.pgroup').forEach(g => g.classList.add('hidden'));
     const pg = document.getElementById(`pg-${action}`);
     if (pg) pg.classList.remove('hidden');
-    if (action==='window') showWinSigma(this.p.windowType==='gaussian');
+    if (action === 'window') showWinSigma(this.p.windowType === 'gaussian');
   },
 
   setDomain(isFreq) {
     EmpState.domain = isFreq ? 'frequency' : 'spatial';
-    const panels = ['spatialOrig','spatialResult','freqOrig','freqResult'];
-    const labels = isFreq
-      ? ['FREQUENCY','FREQUENCY','SPATIAL','SPATIAL']
-      : ['SPATIAL','SPATIAL','FREQUENCY','FREQUENCY'];
+    const panels  = ['spatialOrig','spatialResult','freqOrig','freqResult'];
+    const labels  = isFreq
+      ? ['FREQUENCY','FREQUENCY RESULT','SPATIAL','SPATIAL RESULT']
+      : ['SPATIAL','SPATIAL RESULT','FREQUENCY','FREQUENCY RESULT'];
     const classes = isFreq
-      ? ['fr','fr','sp','sp']
-      : ['sp','sp','fr','fr'];
-    panels.forEach((p,i) => {
+      ? ['fr','fr2','sp','sp2']
+      : ['sp','sp2','fr','fr2'];
+    panels.forEach((p, i) => {
       const tag = document.getElementById(`tag-${p}`);
-      if (tag) { tag.textContent=labels[i]; tag.className=`dtag ${classes[i]}` }
+      if (tag) { tag.textContent = labels[i]; tag.className = `dtag ${classes[i]}` }
     });
-    toast(`Domain: ${EmpState.domain}`,'inf');
+    toast(`Domain: ${EmpState.domain}`, 'inf');
   },
 
   async apply() {
-    if (!EmpState.imageId) { toast('Open an image first','err'); return }
+    if (!EmpState.imageId) { toast('Open an image first', 'err'); return }
     if (EmpState.abort) EmpState.abort.abort();
     EmpState.abort = new AbortController();
     const payload = {
-      image_id:  EmpState.imageId,
-      action:    EmpState.action,
-      domain:    EmpState.domain,
-      ft_repeat: this.ftRepeat,
-      params:    {...this.p},
+      image_id:   EmpState.imageId,
+      action:     EmpState.action,
+      domain:     EmpState.domain,
+      ft_repeat:  this.ftRepeat,
+      params:     { ...this.p },
+      stack_mode: EmpState.stackMode,
     };
     try {
-      toast(`Applying: ${EmpState.action}…`,'inf');
+      const modeLabel = EmpState.stackMode ? '⛓ Stacking' : '🔄 Applying';
+      toast(`${modeLabel}: ${EmpState.action}…`, 'inf');
       const res = await Backend.post('emphasizer/apply', payload);
       await this._renderAll(res);
-      toast('Action applied ✓','ok');
+      // Record in history if in stack mode
+      if (EmpState.stackMode) {
+        EmpState.history.push({
+          action: EmpState.action,
+          domain: EmpState.domain,
+          params: { ...this.p },
+        });
+        this._renderHistory();
+      }
+      const stepInfo = EmpState.stackMode ? ` (step ${EmpState.history.length})` : '';
+      toast(`Applied: ${EmpState.action}${stepInfo} ✓`, 'ok');
     } catch(ex) {
-      if (ex.name!=='AbortError') toast(`Error: ${ex.message}`,'err');
+      if (ex.name !== 'AbortError') toast(`Error: ${ex.message}`, 'err');
     } finally { EmpState.abort = null }
   },
 
   async _renderAll(res) {
+    // Panel → which data object to use
     const map = {
       spatialOrig:   res.spatial_original,
       spatialResult: res.spatial_result,
       freqOrig:      res.freq_original,
       freqResult:    res.freq_result,
     };
+
+    // Track if result panels went blank so we can warn the user
+    let resultBlank = false;
+
     for (const [panel, data] of Object.entries(map)) {
       if (!data) continue;
-      const mode = EmpState.viewModes[panel] || 'image';
-      const url  = mode==='image' ? data.image_url : (data[`${mode}_url`] || data.image_url);
-      if (url) await drawToCanvas(`emp-c-${panel}`, url);
+
+      // Determine best component for this panel
+      let mode = EmpState.viewModes[panel];
+      // Safety: freq panels must NEVER default to 'image' (|real of FFT| = near blank)
+      // Enforce 'magnitude' as the fallback for frequency panels
+      if (!mode || mode === 'image') {
+        mode = panel.startsWith('freq') ? 'magnitude' : 'image';
+      }
+      EmpState.viewModes[panel] = mode;   // keep state consistent
+
+      const key = mode === 'image' ? 'image_url' : `${mode}_url`;
+      const url = data[key] || data.magnitude_url || data.image_url;
+
+      if (url) {
+        await drawToCanvas(`emp-c-${panel}`, url);
+        // A blank black PNG is ~130-160 chars as base64 — detect near-zero result
+        if ((panel === 'spatialResult' || panel === 'freqResult') && url.length < 300) {
+          resultBlank = true;
+        }
+      }
+    }
+
+    // Sync the select dropdowns to match the mode we actually used
+    ['spatialOrig','spatialResult','freqOrig','freqResult'].forEach(panel => {
+      const sel = document.querySelector(`#empDisp-${panel}`)?.closest('.emp-card')
+                    ?.querySelector('select');
+      if (sel && sel.value !== EmpState.viewModes[panel]) {
+        sel.value = EmpState.viewModes[panel];
+      }
+    });
+
+    if (resultBlank) {
+      toast(
+        '⚠ Result is mathematically zero — e.g. odd-of-even = 0. ' +
+        'This is correct! Try a different symmetry or clear the stack.',
+        'err', 7000
+      );
     }
   },
 
@@ -1249,9 +2137,9 @@ const Emp = {
     if (!EmpState.imageId) return;
     try {
       const r = await Backend.post('emphasizer/get_component',
-                   { image_id:EmpState.imageId, panel, component:mode });
+                  { image_id: EmpState.imageId, panel, component: mode });
       if (r.data_url) await drawToCanvas(`emp-c-${panel}`, r.data_url);
-    } catch(ex) { toast(`Component error: ${ex.message}`,'err') }
+    } catch(ex) { toast(`Component error: ${ex.message}`, 'err') }
   },
 
   reset() {
@@ -1261,7 +2149,7 @@ const Emp = {
     document.querySelectorAll('#paramsPanel input[type=number]').forEach(n => {
       n.value = n.defaultValue || 1;
     });
-    toast('Parameters reset','inf');
+    toast('Parameters reset to defaults', 'inf');
   },
 };
 
@@ -1273,10 +2161,19 @@ function initEmpBC() {
 // ══════════════════════════════════════════════════════════
 //  Mode switch
 // ══════════════════════════════════════════════════════════
+function toggleExplainer() {
+  const hdr  = document.querySelector('.explainer-hdr');
+  const body = document.getElementById('explainerBody');
+  if (!hdr || !body) return;
+  const isOpen = body.classList.toggle('open');
+  hdr.classList.toggle('open', isOpen);
+}
+
 function switchMode(mode) {
-  document.getElementById('modeMixer').classList.toggle('hidden', mode!=='mixer');
-  document.getElementById('modeEmphasizer').classList.toggle('hidden', mode!=='emphasizer');
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('modeMixer').classList.toggle('hidden', mode !== 'mixer');
+  document.getElementById('modeEmphasizer').classList.toggle('hidden', mode !== 'emphasizer');
+  document.querySelectorAll('.mode-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === mode));
 }
 
 function toggleSettings() { document.getElementById('settingsDrawer').classList.toggle('open') }
@@ -1285,14 +2182,46 @@ function toggleHelp()     { document.getElementById('helpModal').classList.toggl
 // ══════════════════════════════════════════════════════════
 //  Init
 // ══════════════════════════════════════════════════════════
+// ── Backend connection checker ────────────────────────────────
+async function checkBackend() {
+  const bar    = document.getElementById('connBar');
+  const msg    = document.getElementById('connMsg');
+  const urlLbl = document.getElementById('connUrl');
+  const retry  = document.getElementById('connRetry');
+
+  bar.className    = 'conn-bar checking';
+  msg.textContent  = 'Connecting to Flask backend…';
+  urlLbl.textContent = `(${API_BASE || window.location.origin})`;
+  retry.classList.add('hidden');
+
+  const ok = await Backend.ping();
+
+  if (ok) {
+    bar.className   = 'conn-bar connected';
+    msg.textContent = '✓ Backend connected — FourierLab is ready';
+    urlLbl.textContent = `Flask @ ${API_BASE || 'same origin'}`;
+    retry.classList.add('hidden');
+    toast('✓ Backend connected', 'ok', 4000);
+  } else {
+    bar.className   = 'conn-bar disconnected';
+    msg.textContent = `✗ Cannot reach Flask backend`;
+    urlLbl.textContent = `Expected at: ${API_BASE || window.location.origin} — is api.py running?`;
+    retry.classList.remove('hidden');
+    toast(`✗ Flask not reachable on port ${FLASK_PORT} — run: python api.py`, 'err', 8000);
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   buildViewports();
   initEmpBC();
-  // Default: show first output card active
+  // Show port 1 as active
   document.getElementById('outCard1').classList.add('active-port');
-  // Default: show shift params
+  // Show shift params by default
   Emp.onAction('shift');
-  toast('Double-click any image slot to get started','inf');
+  // Show sigma row hidden by default
+  showWinSigma(false);
+  // Check backend connectivity on load
+  checkBackend();
 });
 </script>
 </body>
