@@ -7,6 +7,7 @@ This file contains NO numpy, scipy, or PIL Image math.
 Run:  python api.py
 """
 
+import os
 import threading
 from io import BytesIO
 
@@ -16,6 +17,10 @@ from PIL import Image
 
 from backend_mixer import ImageRegistry, MixerEngine
 from backend_emphasizer import EmphasizerRegistry, ActionDispatcher
+
+# Always resolve paths relative to this file so the app works regardless
+# of which directory you launch it from (fixes 404 on "/" in IDEs like PyCharm).
+_HERE = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 CORS(app)
@@ -37,12 +42,12 @@ _mix_lock        = threading.Lock()
 
 @app.route('/')
 def serve_index():
-    return send_from_directory('.', 'index.html')
+    return send_from_directory(_HERE, 'index.html')
 
 
 @app.route('/health')
 def health():
-    """Simple liveness probe used by the frontend connection checker."""
+    """Lightweight health-check (used by IDE live-reload pollers)."""
     return jsonify(status='ok')
 
 
@@ -135,16 +140,17 @@ def mixer_mix():
             return jsonify(error='Mix was cancelled or failed'), 500
 
         # Use the first valid processor's to_data_url helper
-        proc     = mixer_registry.get(valid_ids[0])
+        proc = mixer_registry.get(valid_ids[0])
         data_url = proc.to_data_url(mixer_engine.result)
 
         # Register the result as a new image so the output-port component
         # dropdown can request its FT views via /api/mixer/ft_component.
-        result_pil      = Image.fromarray(mixer_engine.result)
+        result_pil = Image.fromarray(mixer_engine.result)
         result_image_id = mixer_registry.register(result_pil)
 
         return jsonify(result_data_url=data_url,
                        result_image_id=result_image_id)
+
 
     except Exception as exc:
         return jsonify(error=str(exc)), 500
@@ -201,8 +207,10 @@ def emphasizer_apply():
     if not image_id:
         return jsonify(error='Missing image_id'), 400
     try:
+        stack_mode = bool(body.get('stack_mode', False))
         result = emp_dispatcher.dispatch(image_id, action, domain,
-                                         ft_repeat, params)
+                                         ft_repeat, params,
+                                         stack_mode=stack_mode)
         return jsonify(**result)
     except KeyError as e:
         return jsonify(error=str(e)), 404

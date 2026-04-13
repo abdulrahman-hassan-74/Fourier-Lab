@@ -621,14 +621,9 @@ input[type=range] {
 }
 .hidden { display:none !important }
 
-/* Brightness/Contrast canvas filter */
-canvas { image-rendering:crisp-edges }
 
-/* Dragging cursor for B/C interaction on input and output panels */
-.vp-display.dragging,
-.out-display.dragging { cursor: grabbing !important }
-.vp-display canvas { cursor: crosshair }
-.out-display canvas { cursor: crosshair }
+/* ── Brightness/Contrast canvas filter ──────────────── */
+canvas { image-rendering:crisp-edges }
 </style>
 </head>
 <body>
@@ -1542,50 +1537,16 @@ function initBC(el) {
 //  PART A — MIXER
 // ══════════════════════════════════════════════════════════
 const MixerState = {
-  images:          [null, null, null, null],   // {id, w, h} per slot
-  weights:         [1.0, 1.0, 1.0, 1.0],
-  regions:         ['inner', 'inner', 'inner', 'inner'],
-  regionSize:      50,
-  componentMode:   'mag_phase',
-  resizePolicy:    'smallest',
-  keepAspect:      true,
-  outputPort:      1,
-  abort:           null,
-  // Per-port result state so the component dropdown can fetch FT views
-  resultImageIds:  [null, null],   // registered image_id of mix result
-  resultDataUrls:  [null, null],   // raw result PNG for the "Result Image" view
+  images:        [null, null, null, null],
+  weights:       [1.0, 1.0, 1.0, 1.0],
+  regions:       ['inner', 'inner', 'inner', 'inner'],
+  regionSize:    50,
+  componentMode: 'mag_phase',
+  resizePolicy:  'smallest',
+  keepAspect:    true,
+  outputPort:    1,
+  abort:         null,
 };
-
-// ── Smooth progress bar helpers ───────────────────────────────
-let _progTimer = null;
-
-function _startProgress() {
-  const pb = document.getElementById('progBar');
-  const pw = document.getElementById('progWrap');
-  clearInterval(_progTimer);
-  pw.classList.add('active');
-  pb.style.width = '5%';
-  let pct = 5;
-  _progTimer = setInterval(() => {
-    // Approach 90% asymptotically — never reaches 100% until done
-    if (pct < 88) pct += Math.random() * 2.5 + 0.5;
-    pb.style.width = pct + '%';
-  }, 280);
-}
-
-function _finishProgress(ok) {
-  clearInterval(_progTimer);
-  _progTimer = null;
-  const pb = document.getElementById('progBar');
-  const pw = document.getElementById('progWrap');
-  if (ok) {
-    pb.style.width = '100%';
-    setTimeout(() => { pw.classList.remove('active'); pb.style.width = '0%'; }, 650);
-  } else {
-    pw.classList.remove('active');
-    pb.style.width = '0%';
-  }
-}
 
 const SLOT_COLORS = ['var(--cyan)', 'var(--amber)', 'var(--green)', 'var(--purple)'];
 const SLOT_NUMS   = ['n1','n2','n3','n4'];
@@ -1647,14 +1608,11 @@ function buildViewports() {
       </div>
     </div>`;
   }
-  // Init BC and region canvas for each input slot
+  // Init BC and region canvas for each slot
   for (let i = 0; i < 4; i++) {
     initBC(document.getElementById(`vpImgDisp${i}`));
     initBC(document.getElementById(`vpFtDisp${i}`));
   }
-  // Init BC for both output port displays
-  initBC(document.getElementById('outDisp1'));
-  initBC(document.getElementById('outDisp2'));
   // File input events
   document.getElementById('mixerFile').addEventListener('change', e => {
     Mixer.onFile(e);
@@ -1679,12 +1637,13 @@ const Mixer = {
       await drawToCanvas(`vp-img-canvas-${idx}`, r.thumbnail);
       document.getElementById(`vpSize${idx}`).textContent = `${r.width}×${r.height}`;
       document.getElementById(`vpCard${idx}`).classList.add('loaded');
+      // Update upload button to show loaded state
       const upBtn = document.getElementById(`upBtn${idx}`);
       if (upBtn) {
         upBtn.classList.add('loaded');
         upBtn.innerHTML = `<span class="u-icon">✓</span> Slot ${idx+1}: ${r.width}×${r.height} — Click to replace`;
       }
-      // Load default FT magnitude
+      // Load default FT component
       const ftR = await Backend.post('mixer/ft_component',
                     { image_id: r.image_id, component: 'magnitude' });
       await drawToCanvas(`vp-ft-canvas-${idx}`, ftR.data_url);
@@ -1720,26 +1679,19 @@ const Mixer = {
       const cy  = rc.height / 2;
       const region = MixerState.regions[i];
 
+      ctx.fillStyle   = 'rgba(56,189,248,0.18)';
+      ctx.strokeStyle = 'rgba(56,189,248,0.9)';
+      ctx.lineWidth   = 1.5;
+      ctx.setLineDash([4, 3]);
+
       if (region === 'inner') {
-        // Semi-transparent fill inside the rectangle
-        ctx.fillStyle   = 'rgba(56,189,248,0.20)';
-        ctx.strokeStyle = 'rgba(56,189,248,0.95)';
-        ctx.lineWidth   = 1.5;
-        ctx.setLineDash([4, 3]);
         ctx.fillRect(cx - rw, cy - rh, rw * 2, rh * 2);
         ctx.strokeRect(cx - rw, cy - rh, rw * 2, rh * 2);
       } else {
-        // Fill entire canvas, punch hole in the center (outer region)
-        ctx.fillStyle = 'rgba(56,189,248,0.18)';
+        // Outer: full rect minus inner
         ctx.fillRect(0, 0, rc.width, rc.height);
-        // Punch out inner area so it's clear
         ctx.clearRect(cx - rw, cy - rh, rw * 2, rh * 2);
-        ctx.strokeStyle = 'rgba(56,189,248,0.95)';
-        ctx.lineWidth   = 1.5;
-        ctx.setLineDash([4, 3]);
-        // Outer border
-        ctx.strokeRect(1, 1, rc.width - 2, rc.height - 2);
-        // Inner cutout border
+        ctx.strokeRect(0, 0, rc.width, rc.height);
         ctx.strokeRect(cx - rw, cy - rh, rw * 2, rh * 2);
       }
     }
@@ -1753,14 +1705,13 @@ const Mixer = {
   async mix() {
     const loaded = MixerState.images.filter(Boolean);
     if (!loaded.length) { toast('Load at least one image first', 'err'); return }
-
-    // Cancel any in-flight request
     if (MixerState.abort) MixerState.abort.abort();
     MixerState.abort = new AbortController();
-
-    _startProgress();
+    const pw = document.getElementById('progWrap');
+    const pb = document.getElementById('progBar');
+    pw.classList.add('active');
+    pb.style.width = '15%';
     document.getElementById('mixLabel').textContent = '⏳ Computing…';
-
     const payload = {
       image_ids:      MixerState.images.map(m => m ? m.id : null),
       weights:        MixerState.weights,
@@ -1770,28 +1721,17 @@ const Mixer = {
       resize_policy:  MixerState.resizePolicy,
       keep_aspect:    MixerState.keepAspect,
     };
-
     try {
+      pb.style.width = '50%';
       const r = await Backend.mixPost(payload, MixerState.abort.signal);
-      _finishProgress(true);
-
+      pb.style.width = '100%';
+      setTimeout(() => pw.classList.remove('active'), 600);
       const port = MixerState.outputPort;
-
-      // Persist result state for this port
-      MixerState.resultImageIds[port - 1] = r.result_image_id;
-      MixerState.resultDataUrls[port - 1] = r.result_data_url;
-
-      // Draw the result image and reset the dropdown to "Result Image"
       await drawToCanvas(`out-canvas-${port}`, r.result_data_url);
       document.getElementById(`outDisp${port}`).querySelector('.vp-ph').style.display = 'none';
-
-      // Sync dropdown back to "result" in case user had changed it before
-      const sel = document.querySelector(`#outCard${port} select`);
-      if (sel) sel.value = 'result';
-
       toast('Mix complete ✓', 'ok');
     } catch(ex) {
-      _finishProgress(false);
+      pw.classList.remove('active');
       if (ex.name === 'AbortError') toast('Operation cancelled', 'inf');
       else toast(`Mix failed: ${ex.message}`, 'err');
     } finally {
@@ -1804,38 +1744,7 @@ const Mixer = {
     if (MixerState.abort) { MixerState.abort.abort(); toast('Cancelled', 'inf') }
   },
 
-  /**
-   * Called when the user changes the component dropdown on an output port.
-   * - 'result'    → redraw the stored raw result PNG (no server round-trip)
-   * - any FT comp → fetch from /api/mixer/ft_component using the registered result image_id
-   */
-  async updateOutput(port, comp) {
-    const resultId  = MixerState.resultImageIds[port - 1];
-    const resultUrl = MixerState.resultDataUrls[port - 1];
-
-    if (!resultId) {
-      toast(`Run a mix first to use output port ${port}`, 'err');
-      // Reset dropdown
-      const sel = document.querySelector(`#outCard${port} select`);
-      if (sel) sel.value = 'result';
-      return;
-    }
-
-    try {
-      if (comp === 'result') {
-        // Restore original result image
-        await drawToCanvas(`out-canvas-${port}`, resultUrl);
-      } else {
-        // Fetch the FT component of the result image
-        const r = await Backend.post('mixer/ft_component',
-                    { image_id: resultId, component: comp });
-        await drawToCanvas(`out-canvas-${port}`, r.data_url);
-      }
-      toast(`Output ${port}: showing ${comp}`, 'inf');
-    } catch(ex) {
-      toast(`Output error: ${ex.message}`, 'err');
-    }
-  },
+  updateOutput(port, comp) { toast(`Output ${port}: showing ${comp}`, 'inf') },
 };
 
 // ══════════════════════════════════════════════════════════

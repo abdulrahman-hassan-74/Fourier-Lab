@@ -101,18 +101,13 @@ class EmphasizedImage(FTImageBase):
                       target_h: int, target_w: int) -> np.ndarray:
         """Zero-pad or centre-crop arr to (target_h, target_w)."""
         h, w = arr.shape
-        # Pad
         ph = max(0, target_h - h)
         pw = max(0, target_w - w)
-        arr = np.pad(arr,
-                     ((ph // 2, ph - ph // 2),
-                      (pw // 2, pw - pw // 2)))
-        # Crop
+        arr = np.pad(arr, ((ph // 2, ph - ph // 2), (pw // 2, pw - pw // 2)))
         h, w = arr.shape
         ch = max(0, h - target_h)
         cw = max(0, w - target_w)
-        arr = arr[ch // 2: ch // 2 + target_h,
-                  cw // 2: cw // 2 + target_w]
+        arr = arr[ch // 2: ch // 2 + target_h, cw // 2: cw // 2 + target_w]
         return arr
 
     # ─────────────────────────────────────────────────────────────
@@ -124,24 +119,22 @@ class EmphasizedImage(FTImageBase):
         """
         Shift image by (shift_x, shift_y) pixels.
 
-        Spatial domain : use np.roll on original pixels.
-        Frequency domain: multiply FFT by the shift-theorem phase ramp,
-            then IFFT back to spatial.
+        Spatial domain : np.roll on original pixels.
+        Frequency domain: multiply FFT by shift-theorem phase ramp.
         """
         if domain == 'spatial':
-            shifted     = np.roll(self.original.real, shift_y, axis=0)
-            shifted     = np.roll(shifted,            shift_x, axis=1)
+            shifted              = np.roll(self.original.real, shift_y, axis=0)
+            shifted              = np.roll(shifted, shift_x, axis=1)
             self.transformed     = shifted.astype(np.complex128)
             self.fft_transformed = self._compute_fft(self.transformed)
         else:
             H, W  = self.fft_original.shape
-            u     = np.fft.fftfreq(W)              # normalised x-frequencies
-            v     = np.fft.fftfreq(H)              # normalised y-frequencies
+            u     = np.fft.fftfreq(W)
+            v     = np.fft.fftfreq(H)
             U, V  = np.meshgrid(u, v)
             ramp  = np.exp(-1j * 2 * np.pi * (U * shift_x + V * shift_y))
-            # Apply ramp in *un-shifted* FFT space
-            fft_unshift = np.fft.ifftshift(self.fft_original)
-            fft_shifted = fft_unshift * ramp
+            fft_unshift          = np.fft.ifftshift(self.fft_original)
+            fft_shifted          = fft_unshift * ramp
             self.fft_transformed = np.fft.fftshift(fft_shifted)
             self.transformed     = self._compute_ifft(self.fft_transformed)
 
@@ -154,21 +147,20 @@ class EmphasizedImage(FTImageBase):
         """
         Multiply image by e^(j·2π·(u0·x/W + v0·y/H)).
 
-        Spatial: element-wise complex multiply.
-        Frequency: equivalent circular shift of spectrum by (u0, v0).
+        Spatial: element-wise complex multiply → spectrum shift in freq.
+        Frequency: circular shift of spectrum by (u0, v0).
         """
         H, W = self.original.shape
         if domain == 'spatial':
-            x   = np.arange(W)
-            y   = np.arange(H)
-            X, Y = np.meshgrid(x, y)
-            exp_mat          = np.exp(1j * 2 * np.pi
-                                      * (u0 * X / W + v0 * Y / H))
-            self.transformed = self.original * exp_mat
+            x, y     = np.arange(W), np.arange(H)
+            X, Y     = np.meshgrid(x, y)
+            exp_mat  = np.exp(1j * 2 * np.pi * (u0 * X / W + v0 * Y / H))
+            self.transformed     = self.original * exp_mat
             self.fft_transformed = self._compute_fft(self.transformed)
         else:
-            rolled = np.roll(self.fft_original, int(round(u0)), axis=1)
-            rolled = np.roll(rolled,            int(round(v0)), axis=0)
+            fft_unshifted = np.fft.ifftshift(self.fft_original)
+            rolled               = np.roll(self.fft_original, int(round(u0)), axis=1)
+            rolled               = np.roll(rolled, int(round(v0)), axis=0)
             self.fft_transformed = rolled
             self.transformed     = self._compute_ifft(self.fft_transformed)
 
@@ -181,19 +173,16 @@ class EmphasizedImage(FTImageBase):
         """
         Scale image by (factor_x, factor_y) using scipy.ndimage.zoom.
         Result is padded/cropped back to original size.
-
         FT duality: stretch in spatial ↔ compress in frequency.
         """
         H, W = self.original.shape
-
         if domain == 'spatial':
-            src   = self.original.real
+            src    = self.original.real
             zoomed = ndimage.zoom(src, (factor_y, factor_x), order=1)
             fitted = self._fit_to_shape(zoomed, H, W)
             self.transformed     = fitted.astype(np.complex128)
             self.fft_transformed = self._compute_fft(self.transformed)
         else:
-            # Stretch the FFT, then IFFT back
             fft_real   = ndimage.zoom(self.fft_original.real,
                                       (factor_y, factor_x), order=1)
             fft_imag   = ndimage.zoom(self.fft_original.imag,
@@ -209,31 +198,40 @@ class EmphasizedImage(FTImageBase):
 
     def mirror(self, axis: str, domain: str = 'spatial') -> None:
         """
-        Create a mirrored / symmetric version by duplicating the image.
+        Duplicate image to create a mirrored/symmetric composition.
 
-        axis: 'horizontal' → left | fliplr(left)  side by side
-              'vertical'   → top  | flipud(top)   stacked
-              'both'       → 2×2 tile with all four mirror combinations
+        axis: 'horizontal' → [img | flip_lr(img)]
+              'vertical'   → [img / flip_ud(img)]
+              'both'       → 2×2 tile
         """
         def _mirror_array(arr: np.ndarray) -> np.ndarray:
             if axis == 'horizontal':
                 return np.hstack([arr, np.fliplr(arr)])
             if axis == 'vertical':
                 return np.vstack([arr, np.flipud(arr)])
-            # both
-            top    = np.hstack([arr,             np.fliplr(arr)])
-            bottom = np.hstack([np.flipud(arr),  np.fliplr(np.flipud(arr))])
+            top    = np.hstack([arr, np.fliplr(arr)])
+            bottom = np.hstack([np.flipud(arr), np.fliplr(np.flipud(arr))])
             return np.vstack([top, bottom])
 
         if domain == 'spatial':
-            mirrored             = _mirror_array(self.original.real)
-            self.transformed     = mirrored.astype(np.complex128)
+            if axis == 'horizontal':
+                mirrored = np.fliplr(self.original.real)
+            elif axis == 'vertical':
+                mirrored = np.flipud(self.original.real)
+            else:
+                mirrored = np.flip(self.original.real)
+
+            self.transformed = mirrored.astype(np.complex128)
             self.fft_transformed = self._compute_fft(self.transformed)
-        else:
-            fft_r  = _mirror_array(self.fft_original.real)
-            fft_im = _mirror_array(self.fft_original.imag)
-            self.fft_transformed = fft_r + 1j * fft_im
-            self.transformed     = self._compute_ifft(self.fft_transformed)
+        else:  # frequency domain
+            if axis == 'horizontal':
+                self.fft_transformed = np.fliplr(self.fft_original)
+            elif axis == 'vertical':
+                self.fft_transformed = np.flipud(self.fft_original)
+            else:  # both
+                self.fft_transformed = np.flip(self.fft_original)
+
+            self.transformed = self._compute_ifft(self.fft_transformed)
 
     # ─────────────────────────────────────────────────────────────
     #  Action 5 — Even / Odd
@@ -241,13 +239,18 @@ class EmphasizedImage(FTImageBase):
 
     def make_even_odd(self, symmetry_type: str) -> None:
         """
-        Produce an even or odd version of the image around its centre.
+        Produce an even or odd signal version around the image centre.
 
-        even: f_e(x,y) = [f(x,y) + f(-x,-y)] / 2  → purely real FT
-        odd : f_o(x,y) = [f(x,y) - f(-x,-y)] / 2  → purely imaginary FT
+        even: f_e(x,y) = [f(x,y) + f(-x,-y)] / 2
+              → FT is purely real
+        odd : f_o(x,y) = [f(x,y) - f(-x,-y)] / 2
+              → FT is purely imaginary
+
+        np.flip(f) performs a 180° rotation = f(-x,-y) in the periodic
+        (circular) sense, which is correct for DFT-based signals.
         """
         f   = self.original.real
-        f_r = np.flip(f)           # f(-x, -y)
+        f_r = np.flip(f)           # f(−x, −y)  via 180° rotation
 
         if symmetry_type == 'even':
             out = (f + f_r) / 2.0
@@ -264,28 +267,35 @@ class EmphasizedImage(FTImageBase):
     def rotate(self, angle_deg: float, expand_canvas: bool = True,
                domain: str = 'spatial') -> None:
         """
-        Rotate image by angle_deg degrees (CCW) via scipy.ndimage.rotate.
-        expand_canvas=True keeps all pixels; False clips to original size.
+        Rotate by angle_deg degrees (CCW) via scipy.ndimage.rotate.
+        expand_canvas=True keeps all pixels (bounding-box enlarges).
         FT duality: rotating spatial by θ rotates its FT by θ.
         """
-        if domain == 'spatial':
-            rotated = ndimage.rotate(self.original.real, angle_deg,
-                                     reshape=expand_canvas,
-                                     order=1, mode='constant', cval=0)
-            self.transformed     = rotated.astype(np.complex128)
-            self.fft_transformed = self._compute_fft(self.transformed)
-        else:
-            fft_mag = np.abs(self.fft_original)
-            fft_ph  = np.angle(self.fft_original)
-            rot_mag = ndimage.rotate(fft_mag, angle_deg,
-                                     reshape=expand_canvas,
-                                     order=1, mode='constant', cval=0)
-            rot_ph  = ndimage.rotate(fft_ph,  angle_deg,
-                                     reshape=expand_canvas,
-                                     order=1, mode='constant', cval=0)
-            self.fft_transformed = rot_mag * np.exp(1j * rot_ph)
-            self.transformed     = self._compute_ifft(self.fft_transformed)
+        def _rotate(arr: np.ndarray) -> np.ndarray:
+            """Rotate any 2D array (real OR complex) using PIL."""
+            if np.iscomplexobj(arr):
+                real = Image.fromarray(arr.real)
+                imag = Image.fromarray(arr.imag)
 
+                real_rot = real.rotate(-angle_deg, expand=expand_canvas, fillcolor=0)
+                imag_rot = imag.rotate(-angle_deg, expand=expand_canvas, fillcolor=0)
+
+                return np.array(real_rot) + 1j * np.array(imag_rot)
+            else:
+                pil = Image.fromarray(arr)
+                return np.array(pil.rotate(-angle_deg, expand=expand_canvas, fillcolor=0))
+
+        if domain == 'spatial':
+            # Rotate image directly
+            self.transformed = _rotate(self.original)
+            self.fft_transformed = self._compute_fft(self.transformed)
+
+        else:  # frequency domain
+            # Rotate the COMPLEX spectrum directly
+            self.fft_transformed = _rotate(self.fft_original)
+
+            # Go back to spatial domain
+            self.transformed = self._compute_ifft(self.fft_transformed)
     # ─────────────────────────────────────────────────────────────
     #  Action 7 — Differentiate
     # ─────────────────────────────────────────────────────────────
@@ -331,6 +341,7 @@ class EmphasizedImage(FTImageBase):
             self.transformed     = grad_mag.astype(np.complex128)
             self.fft_transformed = self._compute_fft(self.transformed)
 
+
     # ─────────────────────────────────────────────────────────────
     #  Action 8 — Integrate
     # ─────────────────────────────────────────────────────────────
@@ -338,33 +349,46 @@ class EmphasizedImage(FTImageBase):
     def integrate(self, direction: str,
                   domain: str = 'spatial') -> None:
         """
-        FT integration property:
-            ∫f dx  ↔  F(u,v) / (j·2π·u)   (DC set to 0)
+        Integrate using cumulative sum (np.cumsum).
+
+        Spatial domain:
+            Apply cumsum directly on the pixel values.
+
+        Frequency domain:
+            Apply cumsum directly on the spectrum values,
+            then IFFT back to get the spatial result.
 
         direction: 'x' | 'y'
         """
-        H, W = self.fft_original.shape
-        u = np.fft.fftfreq(W)
-        v = np.fft.fftfreq(H)
-        U, V = np.meshgrid(u, v)
+        if domain == 'spatial':
+            src = self.original.real
+            if direction == 'x':
+                integrated = np.cumsum(src, axis=1)   # left to right
+            else:
+                integrated = np.cumsum(src, axis=0)   # top to bottom
 
-        fft_unshift = np.fft.ifftshift(self.fft_original)
+            self.transformed     = integrated.astype(np.complex128)
+            self.fft_transformed = self._compute_fft(self.transformed)
 
-        if direction == 'x':
-            denom = 1j * 2 * np.pi * U
-        else:
-            denom = 1j * 2 * np.pi * V
+        else:  # frequency domain — cumsum directly on the spectrum
+            if direction == 'x':
+                integrated_fft = np.cumsum(self.fft_original, axis=1)
+            else:
+                integrated_fft = np.cumsum(self.fft_original, axis=0)
 
-        # Avoid division by zero at DC — remove DC component
-        with np.errstate(divide='ignore', invalid='ignore'):
-            int_fft = np.where(denom != 0,
-                               fft_unshift / denom,
-                               0.0 + 0.0j)
+            self.fft_transformed = integrated_fft
 
-        spatial = np.fft.ifft2(int_fft)
-        self.transformed     = spatial
-        self.fft_transformed = self._compute_fft(self.transformed)
+            # IFFT back to spatial
+            spatial = self._compute_ifft(self.fft_transformed)
 
+            # Take abs to capture both real and imaginary parts
+            # then clip top 1% outliers — without clipping a few extreme
+            # values dominate normalization and crush everything else to black
+            display = np.abs(spatial)
+            p99     = np.percentile(display, 99)
+            display = np.clip(display, 0, p99)
+
+            self.transformed = display.astype(np.complex128)
     # ─────────────────────────────────────────────────────────────
     #  Action 9 — Window
     # ─────────────────────────────────────────────────────────────
@@ -377,45 +401,41 @@ class EmphasizedImage(FTImageBase):
         Multiply by a 2-D window centred at (center_x, center_y).
 
         window_type: 'rectangular' | 'gaussian' | 'hamming' | 'hanning'
+        All window parameters (width, height, sigma, center) are user-controllable.
         """
-        H, W = self.original.shape
-        x = np.arange(W)
-        y = np.arange(H)
-        X, Y = np.meshgrid(x, y)
-
+        H, W   = self.original.shape
+        x, y   = np.arange(W), np.arange(H)
+        X, Y   = np.meshgrid(x, y)
         cx, cy = center_x, center_y
         half_w, half_h = width / 2, height / 2
 
         if window_type == 'rectangular':
-            win = ((np.abs(X - cx) <= half_w) &
-                   (np.abs(Y - cy) <= half_h)).astype(float)
+            win = ((np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h)).astype(float)
 
         elif window_type == 'gaussian':
             win = np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * sigma ** 2))
 
         elif window_type == 'hamming':
-            # Separable 2-D Hamming
-            nx = np.clip((X - cx + half_w) / width, 0, 1)
-            ny = np.clip((Y - cy + half_h) / height, 0, 1)
-            wx = 0.54 - 0.46 * np.cos(2 * np.pi * nx)
-            wy = 0.54 - 0.46 * np.cos(2 * np.pi * ny)
-            mask = ((np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h))
+            nx   = np.clip((X - cx + half_w) / width,  0, 1)
+            ny   = np.clip((Y - cy + half_h) / height, 0, 1)
+            wx   = 0.54 - 0.46 * np.cos(2 * np.pi * nx)
+            wy   = 0.54 - 0.46 * np.cos(2 * np.pi * ny)
+            mask = (np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h)
             win  = np.where(mask, wx * wy, 0.0)
 
         else:  # hanning
-            nx = np.clip((X - cx + half_w) / width, 0, 1)
-            ny = np.clip((Y - cy + half_h) / height, 0, 1)
-            wx = 0.5 * (1 - np.cos(2 * np.pi * nx))
-            wy = 0.5 * (1 - np.cos(2 * np.pi * ny))
-            mask = ((np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h))
+            nx   = np.clip((X - cx + half_w) / width,  0, 1)
+            ny   = np.clip((Y - cy + half_h) / height, 0, 1)
+            wx   = 0.5 * (1 - np.cos(2 * np.pi * nx))
+            wy   = 0.5 * (1 - np.cos(2 * np.pi * ny))
+            mask = (np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h)
             win  = np.where(mask, wx * wy, 0.0)
 
         if domain == 'spatial':
             self.transformed     = (self.original * win).astype(np.complex128)
             self.fft_transformed = self._compute_fft(self.transformed)
         else:
-            fft_windowed         = (self.fft_original * win).astype(np.complex128)
-            self.fft_transformed = fft_windowed
+            self.fft_transformed = (self.fft_original * win).astype(np.complex128)
             self.transformed     = self._compute_ifft(self.fft_transformed)
 
     # ─────────────────────────────────────────────────────────────
@@ -424,19 +444,47 @@ class EmphasizedImage(FTImageBase):
 
     def apply_ft_repeat(self, n_times: int) -> None:
         """
-        Apply FFT n_times in sequence on top of self.transformed.
+        Apply FFT n_times in sequence starting from the original image.
 
-        Mathematical cycle (period 4):
-            FFT¹(f) = F(u,v)
-            FFT²(f) = f(-x,-y)   time-reversal
-            FFT⁴(f) = f(x,y)     identity
+        Verified mathematical cycle (period 4) using raw np.fft.fft2:
+            FFT⁰  →  original image              (spatial)
+            FFT¹  →  spectrum                     (frequency, DC at corner)
+            FFT²  →  original circularly shifted  (spatial, = time-reversal)
+            FFT³  →  spectrum of step-2 result    (frequency)
+            FFT⁴  →  original * N^8 (same image)  (spatial, period resets)
+
+        n % 4 reduces any number to its equivalent step — no upper limit.
         """
-        result = self.transformed.copy()
-        for _ in range(n_times):
-            result = self._compute_fft(result)
+        effective = n_times % 4
 
-        self.transformed     = result
+        # Chain raw fft2 with NO fftshift — fftshift is display-only and
+        # baking it into the loop scrambles results at every step past 1.
+        result = self.original.real.astype(complex)
+        for _ in range(effective):
+            result = np.fft.fft2(result)
+
+        if effective % 2 == 1:
+            # Odd steps → result is a spectrum (DC at corner).
+            # fftshift moves DC to center for display.
+            # log1p compresses the huge dynamic range.
+            # percentile clip removes the DC outlier so the rest is visible.
+            display = np.fft.fftshift(result)
+            display = np.log1p(np.abs(display))
+            p99 = np.percentile(display, 99)
+            display = np.clip(display, 0, p99)
+        else:
+            # Even steps → result is a spatial image, possibly scaled by N^(2k).
+            # np.abs then normalize handles any scale — the shape is correct.
+            display = np.abs(result)
+
+        mn, mx = display.min(), display.max()
+        if mx > mn:
+            display = (display - mn) / (mx - mn) * 255
+
+        self.transformed = display.astype(np.complex128)
         self.fft_transformed = self._compute_fft(self.transformed)
+
+
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -474,39 +522,55 @@ class ActionDispatcher:
     """
 
     _ACTION_MAP = {
-        'shift':        '_dispatch_shift',
-        'complex_exp':  '_dispatch_complex_exp',
-        'stretch':      '_dispatch_stretch',
-        'mirror':       '_dispatch_mirror',
-        'even_odd':     '_dispatch_even_odd',
-        'rotate':       '_dispatch_rotate',
-        'differentiate':'_dispatch_differentiate',
-        'integrate':    '_dispatch_integrate',
-        'window':       '_dispatch_window',
-        'ft_repeat':    '_dispatch_ft_repeat',
+        'shift':         '_dispatch_shift',
+        'complex_exp':   '_dispatch_complex_exp',
+        'stretch':       '_dispatch_stretch',
+        'mirror':        '_dispatch_mirror',
+        'even_odd':      '_dispatch_even_odd',
+        'rotate':        '_dispatch_rotate',
+        'differentiate': '_dispatch_differentiate',
+        'integrate':     '_dispatch_integrate',
+        'window':        '_dispatch_window',
+        'ft_repeat':     '_dispatch_ft_repeat',
     }
 
     def __init__(self, registry: EmphasizerRegistry):
         self._registry = registry
 
     def dispatch(self, image_id: str, action: str, domain: str,
-                 ft_repeat: int, params: dict) -> dict:
+                 ft_repeat: int, params: dict,
+                 stack_mode: bool = False) -> dict:
+        """
+        stack_mode=False  FRESH (default): reset to original each time.
+        stack_mode=True   STACK: apply on top of previous result (chaining).
+        The original left panels are always preserved for comparison.
+        """
         img = self._registry.get(image_id)
 
         handler_name = self._ACTION_MAP.get(action)
         if handler_name is None:
             raise ValueError(f'Unknown action: {action!r}')
 
-        # Reset to original before applying new action
-        img.transformed     = img.original.copy()
-        img.fft_transformed = img.fft_original.copy()
+        if not stack_mode:
+            # FRESH — start from the true original
+            img.transformed     = img.original.copy()
+            img.fft_transformed = img.fft_original.copy()
+        else:
+            # STACK — swap accumulated result into "original" slot so
+            # every action method naturally reads from it, then restore.
+            _real_orig      = img.original.copy()
+            _real_fft_orig  = img.fft_original.copy()
+            img.original    = img.transformed.copy()
+            img.fft_original = img.fft_transformed.copy()
 
-        # Call the specific dispatcher method
         getattr(self, handler_name)(img, domain, params)
 
-        # Optional: apply additional FT repetitions on top
+        if stack_mode:
+            img.original     = _real_orig
+            img.fft_original = _real_fft_orig
+
         if ft_repeat > 1:
-            img.apply_ft_repeat(ft_repeat - 1)   # action already applied once
+            img.apply_ft_repeat(ft_repeat - 1)
 
         return img.build_response_dict()
 
