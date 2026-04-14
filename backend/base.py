@@ -118,7 +118,3 @@ class FTImageBase(ABC):
     def load_image(self, pil_image: Image.Image) -> None:  # noqa: F821
         """Load a PIL image and initialise all internal arrays."""
         ...
-
-
-
-

@@ -635,6 +635,149 @@ input[type=range] {
   z-index:10;
 }
 canvas { image-rendering:crisp-edges }
+/* ════════════════════════════════════════════════════
+   EMPHASIZER SIDEBAR + 4-PANEL LAYOUT
+════════════════════════════════════════════════════ */
+#modeEmphasizer {
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  height: calc(100vh - 54px - 36px); /* topbar + connbar */
+  overflow: hidden;
+}
+#modeEmphasizer.hidden { display: none !important }
+
+/* ── Sidebar ──────────────────────────────────────── */
+.emp-sidebar {
+  width: 300px;
+  min-width: 270px;
+  max-width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.emp-sidebar::-webkit-scrollbar { width: 4px }
+.emp-sidebar::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px }
+
+.sidebar-section {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-section:last-child { border-bottom: none }
+.sidebar-label {
+  font-size: 9px; letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--text-xs); font-family: var(--mono); margin-bottom: 7px;
+  display: block;
+}
+
+/* Compact toolbar items for sidebar */
+.sidebar-section .seg { width: 100% }
+.sidebar-section .seg-btn { flex: 1; text-align: center; padding: 4px 6px; font-size: 10px }
+.sidebar-section .sel-lg { min-width: 0; width: 100%; font-size: 11px }
+.sidebar-section .pgroup { min-width: 0; width: 100% }
+.sidebar-section .prow { flex-wrap: wrap; gap: 6px }
+.sidebar-section .prow label { min-width: 120px; font-size: 10px }
+.sidebar-section input[type=range] { width: 100% }
+.sidebar-section .tlabel { font-size: 11px }
+
+/* Action + mode buttons in sidebar */
+.sidebar-actions {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-actions .btn-prim,
+.sidebar-actions .btn-ghost { width: 100%; justify-content: center }
+
+/* Domain indicator badge */
+.domain-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 99px; font-size: 10px;
+  font-weight: 700; font-family: var(--mono); letter-spacing: .8px;
+  width: 100%; justify-content: center; margin-top: 4px;
+}
+.domain-badge.spatial {
+  background: rgba(52,211,153,.12); color: var(--green);
+  border: 1px solid rgba(52,211,153,.3);
+}
+.domain-badge.frequency {
+  background: rgba(167,139,250,.12); color: var(--purple);
+  border: 1px solid rgba(167,139,250,.3);
+}
+
+/* ── 4-Panel content area ─────────────────────────── */
+.emp-panels-area {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.emp-panels-area .emp-card {
+  border-radius: 0;
+  border: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.emp-panels-area .emp-card-hdr {
+  border-radius: 0;
+  padding: 5px 10px;
+  flex-shrink: 0;
+}
+.emp-panels-area .emp-display {
+  flex: 1;
+  aspect-ratio: unset;
+  height: 100%;
+}
+.emp-panels-area .emp-display canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ── Stack mode bar in sidebar ──────────────────────── */
+.sidebar-stack-bar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  background: var(--bg2);
+  display: none;
+}
+.sidebar-stack-bar.visible { display: block }
+.sidebar-stack-bar .history-list {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px;
+}
+.sidebar-stack-bar .history-chip { font-size: 9px; padding: 2px 7px }
+
+/* ── Params panel in sidebar ──────────────────────── */
+.sidebar-params {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  flex: 1;
+}
+.sidebar-params .pgroup { min-width: 0 }
+.sidebar-params .prow { gap: 5px }
+.sidebar-params .prow label { min-width: 0; flex: 1; font-size: 10px }
+.sidebar-params .pval { font-size: 10px; min-width: 36px }
+.sidebar-params .pnote { font-size: 9px; line-height: 1.5 }
+.sidebar-params .seg-btn { padding: 3px 7px; font-size: 10px }
+
+/* Responsive: collapse sidebar below 1100px */
+@media (max-width: 1100px) {
+  .emp-sidebar { width: 240px; min-width: 220px }
+}
+@media (max-width: 800px) {
+  #modeEmphasizer { flex-direction: column; height: auto; overflow: auto }
+  .emp-sidebar { width: 100%; max-width: 100%; border-right: none; border-bottom: 1px solid var(--border) }
+  .emp-panels-area { height: 60vh; min-height: 400px }
+}
+
 
 /* ── Brightness/Contrast HUD overlay ───────────────── */
 .bc-hud {
@@ -895,14 +1038,27 @@ canvas { image-rendering:crisp-edges }
 
 
 <!-- ════════════════════════════════════════════════════════
-     PART B — EMPHASIZER
+     PART B — EMPHASIZER  (sidebar + 4-panel layout)
 ════════════════════════════════════════════════════════ -->
 <main class="app-main hidden" id="modeEmphasizer">
 
-  <!-- Action Toolbar -->
-  <div class="toolbar emp-toolbar">
-    <div class="tgroup">
-      <span class="tlbl">Action</span>
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+  <aside class="emp-sidebar" id="empSidebar">
+
+    <!-- Upload section -->
+    <div class="sidebar-section">
+      <span class="sidebar-label">Image</span>
+      <button class="btn-prim" style="width:100%" onclick="Emp.open()" id="empUploadBtn">
+        ⊕ Upload Image
+      </button>
+      <button class="btn-ghost" style="width:100%;margin-top:5px;display:none" onclick="Emp.open()" id="empReplaceBtn">
+        ↺ Replace Image
+      </button>
+    </div>
+
+    <!-- Action selector -->
+    <div class="sidebar-section">
+      <span class="sidebar-label">Action</span>
       <select class="sel-lg" id="empAction" onchange="Emp.onAction(this.value)">
         <optgroup label="── Geometric ──">
           <option value="shift">1. Shift Image</option>
@@ -924,398 +1080,243 @@ canvas { image-rendering:crisp-edges }
         </optgroup>
       </select>
     </div>
-    <div class="tdivider"></div>
-    <div class="tgroup">
-      <label class="tlabel">
+
+    <!-- Domain + Apply Mode -->
+    <div class="sidebar-section">
+      <span class="sidebar-label">Domain</span>
+      <label class="tlabel" style="margin-bottom:6px">
         <input type="checkbox" id="domainToggle" onchange="Emp.setDomain(this.checked)">
         <span>Apply on Frequency Domain</span>
       </label>
-    </div>
-    <div class="tdivider"></div>
-    <div class="tgroup">
-      <span class="tlbl">FT Repeat ×</span>
-      <input type="number" id="ftRepeat" min="1" max="8" value="1" class="num-in"
-             onchange="Emp.ftRepeat=+this.value" title="Apply FT this many times on top of the result">
-    </div>
-    <div class="tdivider"></div>
-    <div class="tgroup">
-      <span class="tlbl">Apply Mode</span>
-      <div class="seg">
-        <button class="seg-btn on" id="modeFreshBtn" onclick="Emp.setStackMode(false); selectSeg(this)" title="Each action applies on the original image independently">🔄 Fresh</button>
-        <button class="seg-btn"   id="modeStackBtn" onclick="Emp.setStackMode(true);  selectSeg(this)" title="Each action chains on top of the previous result">⛓ Stack</button>
+      <div class="domain-badge spatial" id="domainBadge">
+        <span id="domainBadgeIcon">◈</span>
+        <span id="domainBadgeText">SPATIAL DOMAIN</span>
       </div>
     </div>
-    <div class="tdivider"></div>
-    <div style="display:flex; gap:8px; margin-left:auto">
+
+    <!-- Apply Mode (Fresh / Stack) -->
+    <div class="sidebar-section">
+      <span class="sidebar-label">Apply Mode</span>
+      <div class="seg" style="width:100%">
+        <button class="seg-btn on" id="modeFreshBtn" onclick="Emp.setStackMode(false); selectSeg(this)"
+                title="Each action applies on the original image independently">🔄 Fresh</button>
+        <button class="seg-btn"   id="modeStackBtn" onclick="Emp.setStackMode(true); selectSeg(this)"
+                title="Actions chain on top of each other">⛓ Stack</button>
+      </div>
+    </div>
+
+    <!-- Stack history (visible only in stack mode) -->
+    <div class="sidebar-stack-bar" id="stackBar">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="stack-badge stack" style="font-size:10px">⛓ STACK</span>
+        <button class="stack-reset-btn" onclick="Emp.clearStack()">✕ Clear</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <span style="font-size:10px;color:var(--text-xs);font-style:italic">No steps yet</span>
+      </div>
+    </div>
+
+    <!-- FT Repeat -->
+    <div class="sidebar-section">
+      <span class="sidebar-label">FT Repeat ×</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="number" id="ftRepeat" min="1" max="8" value="1" class="num-in"
+               onchange="Emp.ftRepeat=+this.value" style="flex:1">
+        <span class="sidebar-label" style="margin-bottom:0;white-space:nowrap">times</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Params Panel -->
+    <div class="sidebar-params" id="paramsPanel">
+      <span class="sidebar-label">Parameters</span>
+
+      <!-- 1. Shift -->
+      <div class="pgroup" id="pg-shift">
+        <div class="prow">
+          <label>Horizontal Shift (px)</label>
+          <input type="range" min="-256" max="256" value="0" id="shiftX"
+                 oninput="document.getElementById('shiftXv').textContent=this.value+'px'; Emp.p.shiftX=+this.value">
+          <span class="pval" id="shiftXv">0px</span>
+        </div>
+        <div class="prow">
+          <label>Vertical Shift (px)</label>
+          <input type="range" min="-256" max="256" value="0" id="shiftY"
+                 oninput="document.getElementById('shiftYv').textContent=this.value+'px'; Emp.p.shiftY=+this.value">
+          <span class="pval" id="shiftYv">0px</span>
+        </div>
+        <div class="pnote">Spatial: roll pixels. Frequency: apply phase ramp e^(-j2π(uΔx+vΔy))</div>
+      </div>
+
+      <!-- 2. Complex Exp -->
+      <div class="pgroup hidden" id="pg-complex_exp">
+        <div class="prow">
+          <label>Frequency u₀</label>
+          <input type="range" min="-128" max="128" value="0" id="cexpU"
+                 oninput="document.getElementById('cexpUv').textContent=this.value; Emp.p.cexpU=+this.value">
+          <span class="pval" id="cexpUv">0</span>
+        </div>
+        <div class="prow">
+          <label>Frequency v₀</label>
+          <input type="range" min="-128" max="128" value="0" id="cexpV"
+                 oninput="document.getElementById('cexpVv').textContent=this.value; Emp.p.cexpV=+this.value">
+          <span class="pval" id="cexpVv">0</span>
+        </div>
+        <div class="pnote">Spatial: multiply by e^(j2π(u₀x/W+v₀y/H)). Frequency: circular shift spectrum</div>
+      </div>
+
+      <!-- 3. Stretch -->
+      <div class="pgroup hidden" id="pg-stretch">
+        <div class="prow">
+          <label>Horizontal ×</label>
+          <input type="range" min="0.1" max="5" step="0.05" value="1" id="stretchX"
+                 oninput="document.getElementById('stretchXv').textContent=(+this.value).toFixed(2)+'×'; Emp.p.stretchX=+this.value">
+          <span class="pval" id="stretchXv">1.00×</span>
+        </div>
+        <div class="prow">
+          <label>Vertical ×</label>
+          <input type="range" min="0.1" max="5" step="0.05" value="1" id="stretchY"
+                 oninput="document.getElementById('stretchYv').textContent=(+this.value).toFixed(2)+'×'; Emp.p.stretchY=+this.value">
+          <span class="pval" id="stretchYv">1.00×</span>
+        </div>
+        <div class="pnote">Scaling duality: stretch×a → compress freq÷a</div>
+      </div>
+
+      <!-- 4. Mirror -->
+      <div class="pgroup hidden" id="pg-mirror">
+        <div class="prow">
+          <label>Mirror Axis</label>
+          <div class="seg sm">
+            <button class="seg-btn on" onclick="Emp.p.mirrorAxis='horizontal'; selectSeg(this)">H →|←</button>
+            <button class="seg-btn"   onclick="Emp.p.mirrorAxis='vertical';   selectSeg(this)">V ↕</button>
+            <button class="seg-btn"   onclick="Emp.p.mirrorAxis='both';       selectSeg(this)">Both</button>
+          </div>
+        </div>
+        <div class="pnote">Creates symmetric compositions with conjugate symmetry in FT</div>
+      </div>
+
+      <!-- 5. Even/Odd -->
+      <div class="pgroup hidden" id="pg-even_odd">
+        <div class="prow">
+          <label>Symmetry</label>
+          <div class="seg sm">
+            <button class="seg-btn on" onclick="Emp.p.symmetry='even'; selectSeg(this)">Even [f+f(-x)]/2</button>
+            <button class="seg-btn"   onclick="Emp.p.symmetry='odd';  selectSeg(this)">Odd [f-f(-x)]/2</button>
+          </div>
+        </div>
+        <div class="pnote">Even→ purely real FT | Odd→ purely imaginary FT</div>
+      </div>
+
+      <!-- 6. Rotate -->
+      <div class="pgroup hidden" id="pg-rotate">
+        <div class="prow">
+          <label>Angle (CCW °)</label>
+          <input type="range" min="0" max="360" value="0" id="rotateAngle"
+                 oninput="document.getElementById('rotateV').textContent=this.value+'°'; Emp.p.rotateAngle=+this.value">
+          <span class="pval" id="rotateV">0°</span>
+        </div>
+        <div class="prow">
+          <label>Expand Canvas</label>
+          <label class="toggle"><input type="checkbox" id="rotExpand" checked onchange="Emp.p.expandCanvas=this.checked"><span class="tslider"></span></label>
+        </div>
+        <div class="pnote">Rotating spatial rotates FT by same angle</div>
+      </div>
+
+      <!-- 7. Differentiate -->
+      <div class="pgroup hidden" id="pg-differentiate">
+        <div class="prow">
+          <label>Direction</label>
+          <div class="seg sm">
+            <button class="seg-btn on" onclick="Emp.p.diffDir='x';    selectSeg(this)">∂/∂x</button>
+            <button class="seg-btn"   onclick="Emp.p.diffDir='y';    selectSeg(this)">∂/∂y</button>
+            <button class="seg-btn"   onclick="Emp.p.diffDir='both'; selectSeg(this)">|∇|</button>
+          </div>
+        </div>
+        <div class="pnote">∂/∂x ↔ j·2π·u·F(u,v) — amplifies high freqs, DC=0</div>
+      </div>
+
+      <!-- 8. Integrate -->
+      <div class="pgroup hidden" id="pg-integrate">
+        <div class="prow">
+          <label>Direction</label>
+          <div class="seg sm">
+            <button class="seg-btn on" onclick="Emp.p.intDir='x'; selectSeg(this)">∫ dx</button>
+            <button class="seg-btn"   onclick="Emp.p.intDir='y'; selectSeg(this)">∫ dy</button>
+          </div>
+        </div>
+        <div class="pnote">∫f dx ↔ F/(j·2πu) — DC removed, boosts low freqs</div>
+      </div>
+
+      <!-- 9. Window -->
+      <div class="pgroup hidden" id="pg-window">
+        <div class="prow">
+          <label>Window Type</label>
+          <div class="seg sm">
+            <button class="seg-btn on" onclick="Emp.p.windowType='rectangular'; selectSeg(this); showWinSigma(false)">Rect</button>
+            <button class="seg-btn"   onclick="Emp.p.windowType='gaussian';    selectSeg(this); showWinSigma(true)">Gauss</button>
+            <button class="seg-btn"   onclick="Emp.p.windowType='hamming';     selectSeg(this); showWinSigma(false)">Hamm</button>
+            <button class="seg-btn"   onclick="Emp.p.windowType='hanning';     selectSeg(this); showWinSigma(false)">Hann</button>
+          </div>
+        </div>
+        <div class="prow" id="sigmaRow">
+          <label>Sigma (σ)</label>
+          <input type="range" min="1" max="250" value="50" id="winSigma"
+                 oninput="document.getElementById('winSigmaV').textContent=this.value; Emp.p.windowSigma=+this.value">
+          <span class="pval" id="winSigmaV">50</span>
+        </div>
+        <div class="prow">
+          <label>Width (px)</label>
+          <input type="range" min="10" max="512" value="256" id="winW"
+                 oninput="document.getElementById('winWv').textContent=this.value; Emp.p.windowWidth=+this.value">
+          <span class="pval" id="winWv">256</span>
+        </div>
+        <div class="prow">
+          <label>Height (px)</label>
+          <input type="range" min="10" max="512" value="256" id="winH"
+                 oninput="document.getElementById('winHv').textContent=this.value; Emp.p.windowHeight=+this.value">
+          <span class="pval" id="winHv">256</span>
+        </div>
+        <div class="prow">
+          <label>Center X</label>
+          <input type="range" min="0" max="512" value="128" id="winCX"
+                 oninput="document.getElementById('winCXv').textContent=this.value; Emp.p.windowCX=+this.value">
+          <span class="pval" id="winCXv">128</span>
+        </div>
+        <div class="prow">
+          <label>Center Y</label>
+          <input type="range" min="0" max="512" value="128" id="winCY"
+                 oninput="document.getElementById('winCYv').textContent=this.value; Emp.p.windowCY=+this.value">
+          <span class="pval" id="winCYv">128</span>
+        </div>
+        <div class="pnote">Reduces spectral leakage — Hanning/Hamming better than Rect</div>
+      </div>
+
+      <!-- 10. FT Repeat -->
+      <div class="pgroup hidden" id="pg-ft_repeat">
+        <div class="prow">
+          <label>FFT Count (N)</label>
+          <input type="number" min="1" max="12" value="1" class="num-in" id="ftRepeatCount"
+                 onchange="Emp.p.ftRepeatCount=+this.value">
+        </div>
+        <div class="pnote">FFT⁴=identity: N=2→180°flip, N=4→original</div>
+      </div>
+    </div>
+
+    <!-- Apply / Reset buttons -->
+    <div class="sidebar-actions">
       <button class="btn-prim" onclick="Emp.apply()">▶ Apply</button>
       <button class="btn-ghost" onclick="Emp.reset()">↺ Reset Params</button>
     </div>
-  </div>
 
-  <!-- Stack Mode Status Bar (visible in Stack mode only) -->
-  <div class="stack-mode-bar hidden" id="stackBar">
-    <span class="stack-badge stack">⛓ STACK MODE</span>
-    <span style="font-size:11px; color:var(--text-dim)">Chain history:</span>
-    <div class="history-list" id="historyList">
-      <span style="font-size:11px; color:var(--text-xs); font-style:italic">No steps yet — click Apply to begin</span>
-    </div>
-    <button class="stack-reset-btn" onclick="Emp.clearStack()">✕ Clear Stack</button>
-  </div>
+  </aside>
 
+  <!-- ══ 4-PANEL AREA ══════════════════════════════════════════ -->
+  <div class="emp-panels-area">
 
-  <!-- FT Property Explainer Panel -->
-  <div class="explainer-panel" id="explainerPanel">
-    <div class="explainer-hdr" onclick="toggleExplainer()">
-      <span style="font-size:16px">📖</span>
-      <h3>FT Properties Reference — What each action does &amp; what to expect</h3>
-      <span class="toggle-arrow">▼</span>
-    </div>
-    <div class="explainer-body" id="explainerBody">
-      <div class="exp-grid">
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--cyan)">1</span><span class="exp-title">Shift</span></div>
-          <p class="exp-desc">Translates the image by (Δx, Δy) pixels using circular (wrap-around) boundary. This is the FT <em>shift theorem</em>.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body">Image slides left/right and up/down. Pixels that go off one edge reappear on the opposite side.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">Magnitude is <strong>unchanged</strong>. Phase gains a linear ramp:<br><span class="exp-formula">e^(-j2π(uΔx+vΔy))</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--purple)">2</span><span class="exp-title">Complex Exponential</span></div>
-          <p class="exp-desc">Multiplies each pixel by a complex sinusoid e^(j2π(u₀x/W + v₀y/H)). This is the FT <em>modulation theorem</em> — the dual of the shift theorem.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body">Image appears to oscillate in brightness as a complex wave. Real part looks like a cosine-modulated image. Visually creates stripes.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">The entire FT spectrum <strong>shifts</strong> by (u₀, v₀). The DC (bright centre dot) moves to a new frequency.<br><span class="exp-formula">F(u-u₀, v-v₀)</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--green)">3</span><span class="exp-title">Stretch / Scale</span></div>
-          <p class="exp-desc">Resizes the image by independent horizontal and vertical scale factors. Uses the FT <em>scaling theorem</em>: stretching in space compresses in frequency.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body">Image zooms in or out independently on each axis. Result is zero-padded / cropped to keep the original canvas size.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">FT stretches in the <strong>opposite</strong> direction with amplitude rescaling:<br><span class="exp-formula">F(u/aˣ, v/aʸ) / |aˣ·aʸ|</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--amber)">4</span><span class="exp-title">Mirror / Duplicate</span></div>
-          <p class="exp-desc">Duplicates and flips the image along an axis to create a symmetric tile. Horizontal creates a ←|→ mirror; Vertical creates a ↑|↓ mirror; Both creates a 2×2 kaleidoscope.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body">Image doubles in size (or quadruples for Both) forming a symmetric composition around the mirror axis.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">FT gains conjugate symmetry. Magnitude becomes symmetric; the spectrum compresses to half the bandwidth along the mirrored axis.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--pink)">5</span><span class="exp-title">Even / Odd</span></div>
-          <p class="exp-desc">Decomposes the image into its <em>even part</em> f_e = [f(x)+f(−x)]/2 or <em>odd part</em> f_o = [f(x)−f(−x)]/2 around the image centre using a 180° rotation.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body"><strong>Even</strong>: symmetric 180° rotation blend — half-brightness image that looks like a double exposure.<br><strong>Odd</strong>: antisymmetric — edges and transitions, centre often ~zero.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body"><strong>Even</strong> → FT is <strong>purely real</strong> (imaginary ≈ 0).<br><strong>Odd</strong> → FT is <strong>purely imaginary</strong> (real ≈ 0).<br><span class="exp-formula">Even ↔ Re{F}, Odd ↔ jIm{F}</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--red)">6</span><span class="exp-title">Rotate</span></div>
-          <p class="exp-desc">Rotates the image by θ degrees counter-clockwise via bilinear interpolation. Canvas can expand to fit all rotated pixels.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body">Image tilts by θ°. With expand=ON the canvas grows to fit the rotated bounding box; with expand=OFF corners are clipped.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">The FT <strong>also rotates by θ°</strong> — rotation in space is rotation in frequency. The ring-like structure of the spectrum rotates in place.<br><span class="exp-formula">F(u cosθ + v sinθ, …)</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--cyan)">7</span><span class="exp-title">Differentiate</span></div>
-          <p class="exp-desc">Computes the spatial derivative using the FT <em>differentiation property</em>: multiplying the spectrum by j2πu (or j2πv) and inverting.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body"><strong>∂/∂x</strong>: vertical edges become bright, flat regions go dark.<br><strong>∂/∂y</strong>: horizontal edges highlighted.<br><strong>|∇|</strong>: all edges (classic edge detector).</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">Spectrum is multiplied by the ramp filter — <strong>high frequencies amplified, DC = 0</strong>. Looks like a white ring stronger at the edges.<br><span class="exp-formula">j·2π·u · F(u,v)</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--purple)">8</span><span class="exp-title">Integrate</span></div>
-          <p class="exp-desc">Computes the cumulative integral (anti-derivative) using the FT <em>integration property</em>: dividing the spectrum by j2πu. DC is forced to zero to avoid the singularity at u=0.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body">Image looks <strong>blurred and smeared</strong> along the integration direction — bright regions "bleed" into neighbouring areas. It is the opposite of differentiation.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">Spectrum divided by ramp — <strong>low frequencies boosted, high frequencies suppressed</strong>. Looks like a concentrated bright centre spot.<br><span class="exp-formula">F(u,v) / j·2π·u</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--green)">9</span><span class="exp-title">2D Window</span></div>
-          <p class="exp-desc">Multiplies the image element-wise by a smooth 2D window function centred at (cx, cy). Controls spectral leakage when treating the image as a periodic signal.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT</div>
-              <div class="exp-domain-body"><strong>Rectangular</strong>: hard crop — outside is black.<br><strong>Gaussian</strong>: smooth fade to black from centre.<br><strong>Hamming/Hanning</strong>: cosine-shaped taper, nearly zero at edges.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">The FT is <strong>convolved with the window's own transform</strong>. Rectangular → sinc ripples (leakage). Hanning/Hamming → much cleaner spectrum with suppressed side-lobes.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="exp-card">
-          <div class="exp-card-hdr"><span class="exp-num" style="background:var(--amber)">10</span><span class="exp-title">Repeated FFT</span></div>
-          <p class="exp-desc">Applies the FFT N times in sequence. The DFT is a <em>cyclic operator of period 4</em> — applying it 4 times returns the original signal.</p>
-          <div class="exp-domains">
-            <div class="exp-domain">
-              <div class="exp-domain-title sp">SPATIAL OUTPUT (cycle)</div>
-              <div class="exp-domain-body"><strong>N=1</strong>: frequency spectrum.<br><strong>N=2</strong>: time-reversed original f(−x,−y) — image flipped 180°.<br><strong>N=3</strong>: inverse FT — complex conjugate spectrum.<br><strong>N=4</strong>: back to original.</div>
-            </div>
-            <div class="exp-domain">
-              <div class="exp-domain-title fr">FREQUENCY OUTPUT</div>
-              <div class="exp-domain-body">Each FFT application on the result produces a new spectrum of the current signal. Watch the magnitude collapse and re-emerge through the 4-step cycle.</div>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- .exp-grid -->
-    </div><!-- .explainer-body -->
-  </div><!-- .explainer-panel -->
-
-  <!-- Dynamic Params Panel -->
-  <div class="params-panel" id="paramsPanel">
-    <span class="params-title">Action Parameters</span>
-
-    <!-- 1. Shift -->
-    <div class="pgroup" id="pg-shift">
-      <div class="prow">
-        <label>Horizontal Shift (px)</label>
-        <input type="range" min="-256" max="256" value="0" id="shiftX"
-               oninput="document.getElementById('shiftXv').textContent=this.value+'px'; Emp.p.shiftX=+this.value">
-        <span class="pval" id="shiftXv">0px</span>
-      </div>
-      <div class="prow">
-        <label>Vertical Shift (px)</label>
-        <input type="range" min="-256" max="256" value="0" id="shiftY"
-               oninput="document.getElementById('shiftYv').textContent=this.value+'px'; Emp.p.shiftY=+this.value">
-        <span class="pval" id="shiftYv">0px</span>
-      </div>
-      <div class="pnote">FT shift theorem: spatial shift → phase ramp e^(-j2π(u·Δx+v·Δy)) in frequency</div>
-    </div>
-
-    <!-- 2. Complex Exp -->
-    <div class="pgroup hidden" id="pg-complex_exp">
-      <div class="prow">
-        <label>Frequency u₀ (horizontal)</label>
-        <input type="range" min="-128" max="128" value="0" id="cexpU"
-               oninput="document.getElementById('cexpUv').textContent=this.value; Emp.p.cexpU=+this.value">
-        <span class="pval" id="cexpUv">0</span>
-      </div>
-      <div class="prow">
-        <label>Frequency v₀ (vertical)</label>
-        <input type="range" min="-128" max="128" value="0" id="cexpV"
-               oninput="document.getElementById('cexpVv').textContent=this.value; Emp.p.cexpV=+this.value">
-        <span class="pval" id="cexpVv">0</span>
-      </div>
-      <div class="pnote">Multiply by e^(j·2π·(u₀x/W + v₀y/H)) → circular shift of FT spectrum by (u₀, v₀)</div>
-    </div>
-
-    <!-- 3. Stretch -->
-    <div class="pgroup hidden" id="pg-stretch">
-      <div class="prow">
-        <label>Horizontal Factor</label>
-        <input type="range" min="0.1" max="5" step="0.05" value="1" id="stretchX"
-               oninput="document.getElementById('stretchXv').textContent=(+this.value).toFixed(2)+'×'; Emp.p.stretchX=+this.value">
-        <span class="pval" id="stretchXv">1.00×</span>
-      </div>
-      <div class="prow">
-        <label>Vertical Factor</label>
-        <input type="range" min="0.1" max="5" step="0.05" value="1" id="stretchY"
-               oninput="document.getElementById('stretchYv').textContent=(+this.value).toFixed(2)+'×'; Emp.p.stretchY=+this.value">
-        <span class="pval" id="stretchYv">1.00×</span>
-      </div>
-      <div class="pnote">Scaling duality: stretching spatial ×a → compressing frequency ÷a</div>
-    </div>
-
-    <!-- 4. Mirror -->
-    <div class="pgroup hidden" id="pg-mirror">
-      <div class="prow">
-        <label>Mirror Axis</label>
-        <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.mirrorAxis='horizontal'; selectSeg(this)">Horizontal →|←</button>
-          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='vertical';   selectSeg(this)">Vertical ↕</button>
-          <button class="seg-btn"   onclick="Emp.p.mirrorAxis='both';       selectSeg(this)">Both (2×2 tile)</button>
-        </div>
-      </div>
-      <div class="pnote">Mirroring creates symmetric signals with specific FT conjugate symmetry properties</div>
-    </div>
-
-    <!-- 5. Even/Odd -->
-    <div class="pgroup hidden" id="pg-even_odd">
-      <div class="prow">
-        <label>Symmetry Type</label>
-        <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.symmetry='even'; selectSeg(this)">Even  [f+f(−x)]/2</button>
-          <button class="seg-btn"   onclick="Emp.p.symmetry='odd';  selectSeg(this)">Odd  [f−f(−x)]/2</button>
-        </div>
-      </div>
-      <div class="pnote">
-        Even → FT is purely real (imaginary = 0) &nbsp;|&nbsp; Odd → FT is purely imaginary (real = 0)
-      </div>
-    </div>
-
-    <!-- 6. Rotate -->
-    <div class="pgroup hidden" id="pg-rotate">
-      <div class="prow">
-        <label>Rotation Angle (CCW, degrees)</label>
-        <input type="range" min="0" max="360" value="0" id="rotateAngle"
-               oninput="document.getElementById('rotateV').textContent=this.value+'°'; Emp.p.rotateAngle=+this.value">
-        <span class="pval" id="rotateV">0°</span>
-      </div>
-      <div class="prow">
-        <label>Expand Canvas to Fit</label>
-        <label class="toggle">
-          <input type="checkbox" id="rotExpand" checked onchange="Emp.p.expandCanvas=this.checked">
-          <span class="tslider"></span>
-        </label>
-      </div>
-      <div class="pnote">Rotation duality: rotating spatial by θ rotates its FT by the same θ</div>
-    </div>
-
-    <!-- 7. Differentiate -->
-    <div class="pgroup hidden" id="pg-differentiate">
-      <div class="prow">
-        <label>Direction</label>
-        <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.diffDir='x';    selectSeg(this)">∂/∂x Horizontal</button>
-          <button class="seg-btn"   onclick="Emp.p.diffDir='y';    selectSeg(this)">∂/∂y Vertical</button>
-          <button class="seg-btn"   onclick="Emp.p.diffDir='both'; selectSeg(this)">|∇| Gradient Mag.</button>
-        </div>
-      </div>
-      <div class="pnote">FT differentiation: ∂/∂x f ↔ j·2π·u·F(u,v) — edge detection via frequency multiplication</div>
-    </div>
-
-    <!-- 8. Integrate -->
-    <div class="pgroup hidden" id="pg-integrate">
-      <div class="prow">
-        <label>Direction</label>
-        <div class="seg">
-          <button class="seg-btn on" onclick="Emp.p.intDir='x'; selectSeg(this)">∫ dx Horizontal</button>
-          <button class="seg-btn"   onclick="Emp.p.intDir='y'; selectSeg(this)">∫ dy Vertical</button>
-        </div>
-      </div>
-      <div class="pnote">FT integration: ∫f dx ↔ F(u,v)/(j·2πu) — DC component removed to avoid singularity</div>
-    </div>
-
-    <!-- 9. Window -->
-    <div class="pgroup hidden" id="pg-window">
-      <div class="prow">
-        <label>Window Type</label>
-        <div class="seg sm">
-          <button class="seg-btn on" onclick="Emp.p.windowType='rectangular'; selectSeg(this); showWinSigma(false)">Rectangular</button>
-          <button class="seg-btn"   onclick="Emp.p.windowType='gaussian';    selectSeg(this); showWinSigma(true)">Gaussian</button>
-          <button class="seg-btn"   onclick="Emp.p.windowType='hamming';     selectSeg(this); showWinSigma(false)">Hamming</button>
-          <button class="seg-btn"   onclick="Emp.p.windowType='hanning';     selectSeg(this); showWinSigma(false)">Hanning</button>
-        </div>
-      </div>
-      <div class="prow" id="sigmaRow">
-        <label>Gaussian Sigma (σ)</label>
-        <input type="range" min="1" max="250" value="50" id="winSigma"
-               oninput="document.getElementById('winSigmaV').textContent=this.value; Emp.p.windowSigma=+this.value">
-        <span class="pval" id="winSigmaV">50</span>
-      </div>
-      <div class="prow">
-        <label>Window Width (px)</label>
-        <input type="range" min="10" max="512" value="256" id="winW"
-               oninput="document.getElementById('winWv').textContent=this.value; Emp.p.windowWidth=+this.value">
-        <span class="pval" id="winWv">256</span>
-      </div>
-      <div class="prow">
-        <label>Window Height (px)</label>
-        <input type="range" min="10" max="512" value="256" id="winH"
-               oninput="document.getElementById('winHv').textContent=this.value; Emp.p.windowHeight=+this.value">
-        <span class="pval" id="winHv">256</span>
-      </div>
-      <div class="prow">
-        <label>Center X (px)</label>
-        <input type="range" min="0" max="512" value="128" id="winCX"
-               oninput="document.getElementById('winCXv').textContent=this.value; Emp.p.windowCX=+this.value">
-        <span class="pval" id="winCXv">128</span>
-      </div>
-      <div class="prow">
-        <label>Center Y (px)</label>
-        <input type="range" min="0" max="512" value="128" id="winCY"
-               oninput="document.getElementById('winCYv').textContent=this.value; Emp.p.windowCY=+this.value">
-        <span class="pval" id="winCYv">128</span>
-      </div>
-      <div class="pnote">Windowing reduces spectral leakage — Hanning/Hamming offer better side-lobe attenuation than Rectangular</div>
-    </div>
-
-    <!-- 10. FT Repeat -->
-    <div class="pgroup hidden" id="pg-ft_repeat">
-      <div class="prow">
-        <label>Number of FFT Applications (N)</label>
-        <input type="number" min="1" max="12" value="1" class="num-in" id="ftRepeatCount"
-               onchange="Emp.p.ftRepeatCount=+this.value">
-      </div>
-      <div class="pnote">
-        FFT cycle (period 4): N=1 → spectrum · N=2 → time-reversal · N=3 → inverse transform · N=4 → identity
-      </div>
-    </div>
-  </div>
-
-  <!-- 4 Viewer Panels -->
-  <section class="emp-grid">
-    <!-- Spatial Original -->
+    <!-- Panel TL: Spatial Original (or Freq Original in freq mode) -->
     <div class="emp-card">
       <div class="emp-card-hdr">
         <span class="dtag sp" id="tag-spatialOrig">SPATIAL</span>
-        <span class="emp-card-title">Original Image</span>
+        <span class="emp-card-title" id="title-spatialOrig">Original Image</span>
         <select class="sel-sm" onchange="Emp.updateView('spatialOrig',this.value)">
           <option value="image">Image</option>
           <option value="magnitude">Magnitude</option>
@@ -1331,19 +1332,18 @@ canvas { image-rendering:crisp-edges }
           <div class="emp-upload-zone" onclick="Emp.open()">
             <span class="uz-icon">🖼</span>
             <span class="uz-title">No image loaded</span>
-            <span class="uz-sub">Upload a grayscale or color image to begin</span>
-            <button class="uz-btn" onclick="event.stopPropagation(); Emp.open()">⊕ Upload Image</button>
-            <span class="uz-sub" style="font-size:10px; color:var(--text-xs)">or double-click anywhere here</span>
+            <span class="uz-sub">Click to upload an image</span>
+            <button class="uz-btn" onclick="event.stopPropagation(); Emp.open()">⊕ Upload</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Spatial Result -->
+    <!-- Panel TR: Spatial Result (or Freq Result in freq mode) -->
     <div class="emp-card">
       <div class="emp-card-hdr">
-        <span class="dtag sp2" id="tag-spatialResult">SPATIAL</span>
-        <span class="emp-card-title">After Action</span>
+        <span class="dtag sp2" id="tag-spatialResult">SPATIAL RESULT</span>
+        <span class="emp-card-title" id="title-spatialResult">After Action</span>
         <select class="sel-sm" onchange="Emp.updateView('spatialResult',this.value)">
           <option value="image">Image</option>
           <option value="magnitude">Magnitude</option>
@@ -1354,15 +1354,15 @@ canvas { image-rendering:crisp-edges }
       </div>
       <div class="emp-display" id="empDisp-spatialResult">
         <canvas id="emp-c-spatialResult"></canvas>
-        <div class="vp-ph"><span class="phi">⊙</span><span>Result appears here after Apply</span></div>
+        <div class="vp-ph"><span class="phi">⊙</span><span>Result after Apply</span></div>
       </div>
     </div>
 
-    <!-- Freq Original -->
+    <!-- Panel BL: Freq Original (or Spatial in freq mode) -->
     <div class="emp-card">
       <div class="emp-card-hdr">
         <span class="dtag fr" id="tag-freqOrig">FREQUENCY</span>
-        <span class="emp-card-title">FT of Original</span>
+        <span class="emp-card-title" id="title-freqOrig">FT of Original</span>
         <select class="sel-sm" onchange="Emp.updateView('freqOrig',this.value)">
           <option value="magnitude">Magnitude</option>
           <option value="phase">Phase</option>
@@ -1373,15 +1373,15 @@ canvas { image-rendering:crisp-edges }
       </div>
       <div class="emp-display" id="empDisp-freqOrig">
         <canvas id="emp-c-freqOrig"></canvas>
-        <div class="vp-ph"><span class="phi">◈</span><span>FT appears after image load</span></div>
+        <div class="vp-ph"><span class="phi">◈</span><span>FT after image load</span></div>
       </div>
     </div>
 
-    <!-- Freq Result -->
+    <!-- Panel BR: Freq Result (or Spatial result in freq mode) -->
     <div class="emp-card">
       <div class="emp-card-hdr">
-        <span class="dtag fr2" id="tag-freqResult">FREQUENCY</span>
-        <span class="emp-card-title">FT After Action</span>
+        <span class="dtag fr2" id="tag-freqResult">FREQUENCY RESULT</span>
+        <span class="emp-card-title" id="title-freqResult">FT After Action</span>
         <select class="sel-sm" onchange="Emp.updateView('freqResult',this.value)">
           <option value="magnitude">Magnitude</option>
           <option value="phase">Phase</option>
@@ -1392,25 +1392,11 @@ canvas { image-rendering:crisp-edges }
       </div>
       <div class="emp-display" id="empDisp-freqResult">
         <canvas id="emp-c-freqResult"></canvas>
-        <div class="vp-ph"><span class="phi">◈</span><span>FT result appears after Apply</span></div>
+        <div class="vp-ph"><span class="phi">◈</span><span>FT result after Apply</span></div>
       </div>
     </div>
-  </section>
 
-  <!-- Emphasizer Upload Bar (always visible at bottom) -->
-  <div style="display:flex; align-items:center; gap:12px; padding:12px 16px;
-              background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-lg);
-              margin-top:14px;">
-    <span style="font-size:11px; color:var(--text-dim); flex:1">
-      Load an image to use all FT property actions above
-    </span>
-    <button class="btn-prim" onclick="Emp.open()" id="empUploadBtn">
-      ⊕ Upload Image for Emphasizer
-    </button>
-    <button class="btn-ghost" onclick="Emp.open()" id="empReplaceBtn" style="display:none">
-      ↺ Replace Image
-    </button>
-  </div>
+  </div><!-- .emp-panels-area -->
 
   <input type="file" id="empFile" accept="image/*" style="display:none" onchange="Emp.onFile(event)">
 </main>
@@ -2003,7 +1989,7 @@ const Emp = {
   setStackMode(isStack) {
     EmpState.stackMode = isStack;
     const bar = document.getElementById('stackBar');
-    if (bar) bar.classList.toggle('hidden', !isStack);
+    if (bar) bar.classList.toggle('visible', isStack);
     if (!isStack) {
       // When switching back to Fresh, clear history visually
       this._renderHistory();
@@ -2040,7 +2026,7 @@ const Emp = {
     const list = document.getElementById('historyList');
     if (!list) return;
     if (!EmpState.history.length) {
-      list.innerHTML = '<span style="font-size:11px;color:var(--text-xs);font-style:italic">No steps yet — click Apply to begin</span>';
+      list.innerHTML = '<span style="font-size:10px;color:var(--text-xs);font-style:italic">No steps yet</span>';
       return;
     }
     list.innerHTML = EmpState.history.map((h, i) =>
@@ -2103,6 +2089,8 @@ const Emp = {
 
   setDomain(isFreq) {
     EmpState.domain = isFreq ? 'frequency' : 'spatial';
+
+    // Update panel domain tags
     const panels  = ['spatialOrig','spatialResult','freqOrig','freqResult'];
     const labels  = isFreq
       ? ['FREQUENCY','FREQUENCY RESULT','SPATIAL','SPATIAL RESULT']
@@ -2110,10 +2098,35 @@ const Emp = {
     const classes = isFreq
       ? ['fr','fr2','sp','sp2']
       : ['sp','sp2','fr','fr2'];
+    const titles  = isFreq
+      ? ['Frequency Input','Frequency Result','Spatial (IFFT)','Spatial Result (IFFT)']
+      : ['Original Image','After Action','FT of Original','FT After Action'];
+
     panels.forEach((p, i) => {
       const tag = document.getElementById(`tag-${p}`);
       if (tag) { tag.textContent = labels[i]; tag.className = `dtag ${classes[i]}` }
+      const ttl = document.getElementById(`title-${p}`);
+      if (ttl) ttl.textContent = titles[i];
     });
+
+    // Update sidebar domain badge
+    const badge     = document.getElementById('domainBadge');
+    const badgeTxt  = document.getElementById('domainBadgeText');
+    const badgeIcon = document.getElementById('domainBadgeIcon');
+    if (badge && badgeTxt && badgeIcon) {
+      badge.className    = isFreq ? 'domain-badge frequency' : 'domain-badge spatial';
+      badgeTxt.textContent  = isFreq ? 'FREQUENCY DOMAIN' : 'SPATIAL DOMAIN';
+      badgeIcon.textContent = isFreq ? '◈' : '◎';
+    }
+
+    // Reset viewModes so panels pick up correct defaults for new domain
+    EmpState.viewModes = {
+      spatialOrig:   isFreq ? 'magnitude' : 'image',
+      spatialResult: isFreq ? 'magnitude' : 'image',
+      freqOrig:      isFreq ? 'image'     : 'magnitude',
+      freqResult:    isFreq ? 'image'     : 'magnitude',
+    };
+
     toast(`Domain: ${EmpState.domain}`, 'inf');
   },
 
@@ -2151,13 +2164,33 @@ const Emp = {
   },
 
   async _renderAll(res) {
-    // Panel → which data object to use
-    const map = {
-      spatialOrig:   res.spatial_original,
-      spatialResult: res.spatial_result,
-      freqOrig:      res.freq_original,
-      freqResult:    res.freq_result,
-    };
+    // ── Domain-aware panel mapping ────────────────────────────────
+    // When domain='spatial':  TL=spatial_orig, TR=spatial_result,
+    //                         BL=freq_orig,    BR=freq_result
+    // When domain='frequency': The operation was applied IN frequency space.
+    //   The "input" the user manipulated is the frequency image, so:
+    //   TL=freq_orig (what they operated on), TR=freq_result (the modified spectrum)
+    //   BL=spatial_original (the IFFT reference), BR=spatial_result (IFFT of result)
+    const isFreqDomain = (EmpState.domain === 'frequency');
+
+    const map = isFreqDomain
+      ? {
+          spatialOrig:   res.freq_original,    // TL shows: freq domain input
+          spatialResult: res.freq_result,       // TR shows: freq domain result
+          freqOrig:      res.spatial_original,  // BL shows: spatial (IFFT of orig freq)
+          freqResult:    res.spatial_result,    // BR shows: spatial result (IFFT)
+        }
+      : {
+          spatialOrig:   res.spatial_original,  // TL: spatial input
+          spatialResult: res.spatial_result,    // TR: spatial result
+          freqOrig:      res.freq_original,     // BL: FT of input
+          freqResult:    res.freq_result,       // BR: FT of result
+        };
+
+    // For freq domain mode, prefer 'magnitude' for the top panels (freq data)
+    // and 'image' for bottom panels (spatial data), and vice versa for spatial mode
+    const topPanels  = ['spatialOrig', 'spatialResult'];
+    const botPanels  = ['freqOrig',    'freqResult'];
 
     // Track if result panels went blank so we can warn the user
     let resultBlank = false;
@@ -2165,28 +2198,35 @@ const Emp = {
     for (const [panel, data] of Object.entries(map)) {
       if (!data) continue;
 
-      // Determine best component for this panel
+      // Pick best default component for each panel position
       let mode = EmpState.viewModes[panel];
-      // Safety: freq panels must NEVER default to 'image' (|real of FFT| = near blank)
-      // Enforce 'magnitude' as the fallback for frequency panels
-      if (!mode || mode === 'image') {
-        mode = panel.startsWith('freq') ? 'magnitude' : 'image';
+      const isTopPanel = topPanels.includes(panel);
+
+      if (!mode) {
+        // Top panels: if freq-domain mode they show freq data → magnitude
+        //             if spatial mode they show spatial data → image
+        mode = (isFreqDomain === isTopPanel) ? 'magnitude' : 'image';
       }
-      EmpState.viewModes[panel] = mode;   // keep state consistent
+      // Never let freq data panels default to 'image' (would show near-blank |Re{F}|)
+      if (mode === 'image') {
+        const thisDataIsFreq = (isFreqDomain === isTopPanel);
+        if (thisDataIsFreq) mode = 'magnitude';
+      }
+
+      EmpState.viewModes[panel] = mode;
 
       const key = mode === 'image' ? 'image_url' : `${mode}_url`;
       const url = data[key] || data.magnitude_url || data.image_url;
 
       if (url) {
         await drawToCanvas(`emp-c-${panel}`, url);
-        // A blank black PNG is ~130-160 chars as base64 — detect near-zero result
         if ((panel === 'spatialResult' || panel === 'freqResult') && url.length < 300) {
           resultBlank = true;
         }
       }
     }
 
-    // Sync the select dropdowns to match the mode we actually used
+    // Sync the select dropdowns
     ['spatialOrig','spatialResult','freqOrig','freqResult'].forEach(panel => {
       const sel = document.querySelector(`#empDisp-${panel}`)?.closest('.emp-card')
                     ?.querySelector('select');
@@ -2207,9 +2247,25 @@ const Emp = {
   async updateView(panel, mode) {
     EmpState.viewModes[panel] = mode;
     if (!EmpState.imageId) return;
+    // When domain=frequency, the top panels are actually showing freq data,
+    // and the bottom panels are showing spatial data — remap accordingly.
+    const isFreqDomain = (EmpState.domain === 'frequency');
+    const topPanels = ['spatialOrig', 'spatialResult'];
+    const isTopPanel = topPanels.includes(panel);
+    // Remap: in freq domain mode, top panel shows freq data and vice versa
+    let backendPanel = panel;
+    if (isFreqDomain) {
+      const remap = {
+        spatialOrig:   'freqOrig',
+        spatialResult: 'freqResult',
+        freqOrig:      'spatialOrig',
+        freqResult:    'spatialResult',
+      };
+      backendPanel = remap[panel] || panel;
+    }
     try {
       const r = await Backend.post('emphasizer/get_component',
-                  { image_id: EmpState.imageId, panel, component: mode });
+                  { image_id: EmpState.imageId, panel: backendPanel, component: mode });
       if (r.data_url) await drawToCanvas(`emp-c-${panel}`, r.data_url);
     } catch(ex) { toast(`Component error: ${ex.message}`, 'err') }
   },
@@ -2292,6 +2348,8 @@ window.addEventListener('DOMContentLoaded', () => {
   Emp.onAction('shift');
   // Show sigma row hidden by default
   showWinSigma(false);
+  // Initialize domain badge to spatial
+  Emp.setDomain(false);
   // Check backend connectivity on load
   checkBackend();
 });
