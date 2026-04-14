@@ -72,6 +72,60 @@ def mixer_upload():
         return jsonify(error=str(exc)), 500
 
 
+@app.route('/api/mixer/resize', methods=['POST'])
+def mixer_resize():
+    """
+    Immediately unify image sizes according to the chosen policy and return
+    the new thumbnail + dimensions for every affected image so the frontend
+    can refresh the viewports without waiting for Mix & Apply.
+    """
+    body         = request.get_json(force=True) or {}
+    image_ids    = body.get('image_ids', [])
+    resize_policy = body.get('resize_policy', 'smallest')
+    keep_aspect  = bool(body.get('keep_aspect', True))
+
+    valid_ids = [iid for iid in image_ids if iid]
+    if not valid_ids:
+        return jsonify(error='No valid images'), 400
+    try:
+        mixer_registry.unify_sizes(valid_ids, resize_policy, keep_aspect)
+        results = {}
+        for iid in valid_ids:
+            proc  = mixer_registry.get(iid)
+            w, h  = proc.size
+            thumb = proc.get_thumbnail_data_url()
+            results[iid] = {'width': int(w), 'height': int(h), 'thumbnail': thumb}
+        return jsonify(results=results)
+    except Exception as exc:
+        return jsonify(error=str(exc)), 500
+
+
+@app.route('/api/mixer/reset_sizes', methods=['POST'])
+def mixer_reset_sizes():
+    """
+    Restore every listed image to its original (upload-time) dimensions
+    and recompute their FFTs, then return fresh thumbnails + sizes.
+    """
+    body      = request.get_json(force=True) or {}
+    image_ids = body.get('image_ids', [])
+
+    valid_ids = [iid for iid in image_ids if iid]
+    if not valid_ids:
+        return jsonify(error='No valid images'), 400
+    try:
+        results = {}
+        for iid in valid_ids:
+            proc      = mixer_registry.get(iid)
+            ow, oh    = proc.original_size
+            # Restore from original without any aspect padding
+            proc.resize_to(ow, oh, keep_aspect=False)
+            thumb = proc.get_thumbnail_data_url()
+            results[iid] = {'width': int(ow), 'height': int(oh), 'thumbnail': thumb}
+        return jsonify(results=results)
+    except Exception as exc:
+        return jsonify(error=str(exc)), 500
+
+
 @app.route('/api/mixer/ft_component', methods=['POST'])
 def mixer_ft_component():
     body      = request.get_json(force=True) or {}

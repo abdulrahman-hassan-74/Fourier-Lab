@@ -26,29 +26,42 @@ from base import FTImageBase
 class ImageFTProcessor(FTImageBase):
     """
     Encapsulates one grayscale image and its complete Fourier-domain
-    representations.  One instance per loaded image slot.
+    representations. One instance per loaded image slot.
 
     Attributes
     ----------
-    image_id  : str          — unique UUID
-    raw_pixels: np.ndarray   — float64 (H, W)  original pixel data
-    fft_result: np.ndarray   — complex128 (H, W) centred FFT
-    size      : tuple(int,int) — (width, height) after last resize
+    image_id        : str          — Unique UUID
+    original_pixels : np.ndarray   — Immutable reference to original float64 (H, W) pixels
+    original_size   : tuple        — Immutable reference to original (width, height)
+    raw_pixels      : np.ndarray   — Working copy of the float64 (H, W) pixel data
+    fft_result      : np.ndarray   — complex128 (H, W) centered FFT
+    size            : tuple        — (width, height) after the last resize operation
     """
 
     def __init__(self, image_id: str):
-        self.image_id   = image_id
+        self.image_id = image_id
+
+        # Maintain original data for non-destructive resizing operations
+        self.original_pixels = None
+        self.original_size = (0, 0)
+
         self.raw_pixels = None
         self.fft_result = None
-        self.size       = (0, 0)
+        self.size = (0, 0)
 
     # ── Load ─────────────────────────────────────────────────────
 
     def load_image(self, pil_image: Image.Image) -> None:
-        """Convert to greyscale float64, store, compute FFT."""
+        """Convert to grayscale float64, initialize states, and compute FFT."""
         grey = pil_image.convert('L')
-        self.raw_pixels = np.array(grey, dtype=np.float64)
-        self.size = grey.size          # (width, height)
+
+        # Store the immutable original data
+        self.original_pixels = np.array(grey, dtype=np.float64)
+        self.original_size = grey.size
+
+        # Initialize the working copy
+        self.raw_pixels = self.original_pixels.copy()
+        self.size = grey.size
         self.compute_fft()
 
     # ── Resize ───────────────────────────────────────────────────
@@ -56,16 +69,22 @@ class ImageFTProcessor(FTImageBase):
     def resize_to(self, target_width: int, target_height: int,
                   keep_aspect: bool = True) -> None:
         """
-        Resize raw_pixels in-place and recompute FFT.
-        If keep_aspect=True the image is fitted inside the target box
-        and zero-padded to exact dimensions.
+        Resize image to specified dimensions and recompute FFT.
+        Always operates on `original_pixels` to prevent quality degradation
+        and compounding aspect-ratio distortions across multiple resizes.
         """
-        img = Image.fromarray(self.raw_pixels.astype(np.uint8))
+        # Always initiate transformations from the original unscaled pixel data
+        img = Image.fromarray(self.original_pixels.astype(np.uint8))
 
         if keep_aspect:
             img.thumbnail((target_width, target_height), Image.LANCZOS)
-            padded = Image.new('L', (target_width, target_height), 0)
-            offset = ((target_width  - img.width)  // 2,
+
+            # Fill padding with the image's mean pixel value to prevent
+            # high-frequency artifacts (ringing crosses) in the Fourier domain.
+            mean_val = int(np.mean(self.original_pixels))
+            padded = Image.new('L', (target_width, target_height), mean_val)
+
+            offset = ((target_width - img.width) // 2,
                       (target_height - img.height) // 2)
             padded.paste(img, offset)
             img = padded
@@ -178,6 +197,8 @@ class ImageRegistry:
                     keep_aspect: bool) -> None:
         """
         Resize all processors to a common target determined by `policy`.
+        Derives target dimensions using the *original* image sizes to avoid
+        destructive size calculations.
 
         policy values: 'smallest' | 'largest' | 'fixed'
         """
@@ -188,12 +209,16 @@ class ImageRegistry:
         if policy == 'fixed':
             tw, th = 512, 512
         else:
-            widths  = [p.size[0] for p in procs]
-            heights = [p.size[1] for p in procs]
+            # Extract target boundaries based on untouched original dimensions
+            widths = [p.original_size[0] for p in procs]
+            heights = [p.original_size[1] for p in procs]
+
             if policy == 'smallest':
-                tw = min(widths);  th = min(heights)
+                tw = min(widths);
+                th = min(heights)
             else:  # largest
-                tw = max(widths);  th = max(heights)
+                tw = max(widths);
+                th = max(heights)
 
         for p in procs:
             p.resize_to(tw, th, keep_aspect)
@@ -218,31 +243,18 @@ class MixerEngine:
     # ── Core algorithm ────────────────────────────────────────────
 
     def compute_weighted_mix(
-        self,
-        image_ids:       list,
-        weights_a:       list,   # primary weights   — magnitude (mag_phase) or real (real_imag)
-        weights_b:       list,   # secondary weights — phase     (mag_phase) or imaginary (real_imag)
-        regions:         list,
-        region_size_pct: float,
-        component_mode:  str,
-        slow_mode:       bool = False,
-        delay_ms:        int  = 0,
-        abort_event:     threading.Event | None = None,
+            self,
+            image_ids: list,
+            weights_a: list,
+            weights_b: list,
+            regions: list,
+            region_size_pct: float,
+            component_mode: str,
+            slow_mode: bool = False,
+            delay_ms: int = 0,
+            abort_event: threading.Event | None = None,
     ) -> np.ndarray:
-        """
-        Weighted IFFT mix with *separate* weights for the two FT components.
 
-        mag_phase mode
-        --------------
-        weights_a[i]  — how much image i contributes to the combined magnitude
-        weights_b[i]  — how much image i contributes to the combined phase
-                        (circular/phasor mean: sum of unit-phasors weighted by w_b)
-
-        real_imag mode
-        --------------
-        weights_a[i]  — weight applied to image i's real component
-        weights_b[i]  — weight applied to image i's imaginary component
-        """
         valid = [
             (iid, wa, wb, r)
             for iid, wa, wb, r in zip(image_ids, weights_a, weights_b, regions)
@@ -251,10 +263,9 @@ class MixerEngine:
         if not valid:
             raise ValueError('No valid images provided.')
 
-        # ── Slow-mode delay ───────────────────────────────────────────
         if slow_mode and delay_ms > 0:
             elapsed = 0
-            step    = 200
+            step = 200
             while elapsed < delay_ms:
                 if abort_event and abort_event.is_set():
                     raise InterruptedError('Mix aborted.')
@@ -264,60 +275,77 @@ class MixerEngine:
         if abort_event and abort_event.is_set():
             raise InterruptedError('Mix aborted.')
 
-        # Determine spatial shape from first valid processor
         first_proc = self._registry.get(valid[0][0])
         H, W = first_proc.fft_result.shape
 
+        # ── Setup Mask Helper ─────────────────────────────────────────
+        cy, cx = H // 2, W // 2
+        frac = region_size_pct / 100.0
+        rh = int(H * frac / 2)
+        rw = int(W * frac / 2)
+
+        def get_mask(region_type):
+            """Returns a boolean array where the requested region is True."""
+            mask = np.zeros((H, W), dtype=bool)
+            mask[cy - rh: cy + rh, cx - rw: cx + rw] = True
+            if region_type == 'outer':
+                mask = ~mask
+            return mask
+
         # ── Component-mode mixing ─────────────────────────────────────
         if component_mode == 'real_imag':
-            # Weighted average of real and imaginary parts independently
             real_acc = np.zeros((H, W), dtype=np.float64)
             imag_acc = np.zeros((H, W), dtype=np.float64)
-            total_wa = 0.0
-            total_wb = 0.0
+
+            # Arrays to hold per-pixel weights (Fix for Issue 2)
+            total_wa = np.zeros((H, W), dtype=np.float64)
+            total_wb = np.zeros((H, W), dtype=np.float64)
 
             for iid, wa, wb, region in valid:
-                proc    = self._registry.get(iid)
+                proc = self._registry.get(iid)
                 fft_reg = proc.get_fft_region(region, region_size_pct)
+                mask = get_mask(region)
+
                 real_acc += fft_reg.real * wa
                 imag_acc += fft_reg.imag * wb
-                total_wa += wa
-                total_wb += wb
+                total_wa[mask] += wa
+                total_wb[mask] += wb
 
-            if total_wa > 0:
-                real_acc /= total_wa
-            if total_wb > 0:
-                imag_acc /= total_wb
+            # Safe per-pixel division
+            real_acc = np.divide(real_acc, total_wa, out=np.zeros_like(real_acc), where=total_wa != 0)
+            imag_acc = np.divide(imag_acc, total_wb, out=np.zeros_like(imag_acc), where=total_wb != 0)
 
             combined = real_acc + 1j * imag_acc
 
         else:  # mag_phase
-            # Magnitude: weighted average of |FFT|
-            # Phase:     circular/phasor mean (sum of unit-phasors × w_b)
-            mag_acc   = np.zeros((H, W), dtype=np.float64)
+            mag_acc = np.zeros((H, W), dtype=np.float64)
             phase_vec = np.zeros((H, W), dtype=np.complex128)
-            total_wa  = 0.0
-            total_wb  = 0.0
+
+            # Arrays to hold per-pixel weights (Fix for Issue 2)
+            total_wa = np.zeros((H, W), dtype=np.float64)
+            total_wb = np.zeros((H, W), dtype=np.float64)
 
             for iid, wa, wb, region in valid:
-                proc    = self._registry.get(iid)
+                proc = self._registry.get(iid)
                 fft_reg = proc.get_fft_region(region, region_size_pct)
-                mag_acc   += np.abs(fft_reg) * wa
-                phase_vec += np.exp(1j * np.angle(fft_reg)) * wb
-                total_wa  += wa
-                total_wb  += wb
+                mask = get_mask(region)
 
-            if total_wa > 0:
-                mag_acc /= total_wa
+                mag_acc += np.abs(fft_reg) * wa
 
-            if total_wb > 0:
-                # Normalise to unit magnitude → pure phase direction
-                pv_abs = np.abs(phase_vec)
-                pv_abs[pv_abs == 0] = 1.0
-                phase_unit = phase_vec / pv_abs
-            else:
-                # All phase weights are zero → use flat (zero) phase
-                phase_unit = np.ones((H, W), dtype=np.complex128)
+                # Only extract phase where mask is True to avoid angle(0) logic error (Fix for Issue 1)
+                phase_contribution = np.zeros((H, W), dtype=np.complex128)
+                phase_contribution[mask] = np.exp(1j * np.angle(fft_reg[mask])) * wb
+                phase_vec += phase_contribution
+
+                total_wa[mask] += wa
+                total_wb[mask] += wb
+
+            # Safe per-pixel division
+            mag_acc = np.divide(mag_acc, total_wa, out=np.zeros_like(mag_acc), where=total_wa != 0)
+
+            # Normalise to unit magnitude → pure phase direction
+            pv_abs = np.abs(phase_vec)
+            phase_unit = np.divide(phase_vec, pv_abs, out=np.ones_like(phase_vec), where=pv_abs != 0)
 
             combined = mag_acc * phase_unit
 
@@ -326,7 +354,7 @@ class MixerEngine:
 
         # ── IFFT → normalise → uint8 ──────────────────────────────────
         spatial = np.fft.ifft2(np.fft.ifftshift(combined))
-        result  = np.abs(spatial)
+        result = np.abs(spatial)
 
         mn, mx = result.min(), result.max()
         if mx > mn:

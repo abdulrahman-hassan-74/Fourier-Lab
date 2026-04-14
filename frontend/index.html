@@ -19,9 +19,9 @@
   --bg5:        #1e2840;
   --border:     #1f2a40;
   --border-hi:  #2e3d5c;
-  --text:       #dce8ff;
-  --text-dim:   #7a90b8;
-  --text-xs:    #3d5070;
+  --text:       #e8f0ff;
+  --text-dim:   #a0b8d8;
+  --text-xs:    #6888aa;
   --cyan:       #38bdf8;
   --cyan-dim:   #0e7490;
   --cyan-glow:  rgba(56,189,248,.15);
@@ -75,7 +75,7 @@ body {
 }
 .brand-text { display:flex; flex-direction:column; line-height:1.1 }
 .brand-name { font-size:17px; font-weight:800; color:#fff; letter-spacing:-.3px }
-.brand-sub  { font-size:9px; font-weight:500; color:var(--text-xs); letter-spacing:2px; text-transform:uppercase }
+.brand-sub  { font-size:10px; font-weight:600; color:var(--text-dim); letter-spacing:2px; text-transform:uppercase }
 
 .mode-switch {
   display:flex; gap:2px; padding:3px;
@@ -125,11 +125,11 @@ body {
 .drawer-hdr button { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:17px }
 .srow {
   display:flex; align-items:center; gap:8px;
-  padding:8px 0; border-bottom:1px solid var(--border); font-size:11px;
+  padding:8px 0; border-bottom:1px solid var(--border); font-size:12px;
 }
-.srow label:first-child { flex:1; color:var(--text-dim) }
-.sval { font-size:11px; color:var(--cyan); min-width:50px; text-align:right }
-.drawer-note { font-size:10px; color:var(--text-xs); margin-top:10px; line-height:1.6 }
+.srow label:first-child { flex:1; color:var(--text-dim); font-weight:600 }
+.sval { font-size:12px; color:var(--cyan); min-width:50px; text-align:right }
+.drawer-note { font-size:11px; color:var(--text-dim); margin-top:10px; line-height:1.6 }
 
 /* ── Help Modal ─────────────────────────────────────── */
 .modal-bg {
@@ -147,9 +147,9 @@ body {
 .modal-card h2 { font-family:var(--disp); font-size:22px; font-weight:800; color:var(--cyan); margin-bottom:20px }
 .modal-close { position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:19px }
 .help-section { margin-bottom:18px }
-.help-section h3 { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-xs); margin-bottom:8px; font-family:var(--mono) }
+.help-section h3 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; font-family:var(--mono) }
 .help-section p,
-.help-section li { font-size:11px; color:var(--text); line-height:2.0 }
+.help-section li { font-size:12px; color:var(--text); line-height:2.0 }
 .help-section ul { padding-left:16px }
 .help-badge {
   display:inline-block; background:var(--bg4); border:1px solid var(--border);
@@ -188,14 +188,14 @@ select:focus, .sel-sm:focus, .sel-lg:focus, .num-in:focus {
 .seg { display:flex; gap:2px; padding:2px;
        background:var(--bg3); border:1px solid var(--border); border-radius:var(--r) }
 .seg-btn {
-  padding:5px 12px; font-size:11px; font-family:var(--mono);
+  padding:5px 12px; font-size:12px; font-family:var(--mono);
   border:none; border-radius:calc(var(--r)-2px);
   background:transparent; color:var(--text-dim); cursor:pointer;
-  transition:var(--tr); white-space:nowrap;
+  transition:var(--tr); white-space:nowrap; font-weight:600;
 }
 .seg-btn:hover { color:var(--text); background:var(--bg4) }
 .seg-btn.on { background:var(--cyan); color:var(--bg); font-weight:700 }
-.seg.sm .seg-btn { padding:3px 8px; font-size:10px }
+.seg.sm .seg-btn { padding:3px 9px; font-size:11px }
 
 .btn-prim {
   padding:8px 20px; font-family:var(--mono); font-size:12px; font-weight:700;
@@ -242,7 +242,7 @@ input[type=range] {
 /* ── Connection Status Bar ──────────────────────────────────── */
 .conn-bar {
   display:flex; align-items:center; gap:10px; padding:8px 20px;
-  font-size:11px; font-family:var(--mono);
+  font-size:12px; font-family:var(--mono);
   border-bottom:1px solid var(--border);
   transition:background .4s, border-color .4s;
 }
@@ -256,12 +256,12 @@ input[type=range] {
 .conn-bar.connected   .conn-dot { background:var(--green) }
 .conn-bar.disconnected .conn-dot { background:var(--red) }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-.conn-msg { flex:1; color:var(--text-dim) }
+.conn-msg { flex:1; color:var(--text-dim); font-weight:600 }
 .conn-bar.connected    .conn-msg { color:var(--green) }
 .conn-bar.disconnected .conn-msg { color:var(--red) }
-.conn-url { color:var(--text-xs); margin-left:4px }
+.conn-url { color:var(--text-xs); margin-left:4px; font-size:11px }
 .conn-retry {
-  padding:3px 10px; font-size:10px; background:transparent;
+  padding:3px 10px; font-size:11px; background:transparent;
   border:1px solid var(--red); color:var(--red);
   border-radius:var(--r); cursor:pointer; transition:var(--tr);
 }
@@ -329,7 +329,7 @@ input[type=range] {
   display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;
 }
 .history-chip {
-  font-size:10px; padding:3px 9px; border-radius:99px;
+  font-size:11px; padding:3px 9px; border-radius:99px;
   background:var(--bg4); border:1px solid var(--border);
   color:var(--text-dim); font-family:var(--mono); display:flex; align-items:center; gap:5px;
 }
@@ -372,7 +372,7 @@ input[type=range] {
   font-size:11px; font-weight:700; font-family:var(--disp); flex-shrink:0;
 }
 .exp-title { font-family:var(--disp); font-size:13px; font-weight:700 }
-.exp-desc { font-size:11px; color:var(--text-dim); line-height:1.8; margin-bottom:8px }
+.exp-desc { font-size:12px; color:var(--text-dim); line-height:1.8; margin-bottom:8px }
 .exp-domains { display:grid; grid-template-columns:1fr 1fr; gap:8px }
 .exp-domain {
   background:var(--bg4); border-radius:var(--r); padding:8px 10px;
@@ -383,7 +383,7 @@ input[type=range] {
 }
 .exp-domain-title.sp { color:var(--green) }
 .exp-domain-title.fr { color:var(--purple) }
-.exp-domain-body { font-size:10px; color:var(--text); line-height:1.7 }
+.exp-domain-body { font-size:11px; color:var(--text); line-height:1.7 }
 .exp-formula {
   font-size:10px; color:var(--cyan); font-family:var(--mono);
   background:var(--bg); padding:3px 7px; border-radius:4px;
@@ -412,8 +412,8 @@ input[type=range] {
 }
 .tgroup { display:flex; align-items:center; gap:8px }
 .tlbl {
-  font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
-  color:var(--text-xs); white-space:nowrap; font-family:var(--mono);
+  font-size:11px; letter-spacing:1px; text-transform:uppercase;
+  color:var(--text-dim); white-space:nowrap; font-family:var(--mono); font-weight:600;
 }
 .tdivider { width:1px; height:28px; background:var(--border); flex-shrink:0 }
 
@@ -430,7 +430,7 @@ input[type=range] {
   height:100%; background:linear-gradient(90deg,var(--cyan),var(--purple));
   border-radius:99px; width:0%; transition:width 300ms ease;
 }
-.prog-lbl { font-size:11px; color:var(--cyan); white-space:nowrap; font-family:var(--mono) }
+.prog-lbl { font-size:12px; color:var(--cyan); white-space:nowrap; font-family:var(--mono); font-weight:600 }
 
 /* ════════════════════════════════════════════════════
    PART A — MIXER
@@ -459,7 +459,7 @@ input[type=range] {
 .vp-num.n3 { background:var(--green) }
 .vp-num.n4 { background:var(--purple) }
 .vp-title { font-family:var(--disp); font-size:13px; font-weight:700; flex:1; color:var(--text) }
-.vp-size  { font-size:9px; color:var(--text-xs); font-family:var(--mono) }
+.vp-size  { font-size:10px; color:var(--text-dim); font-family:var(--mono) }
 
 .vp-displays { display:grid; grid-template-columns:1fr 1fr; gap:1px; flex:1; background:var(--border) }
 .vp-display {
@@ -472,16 +472,16 @@ input[type=range] {
   background:radial-gradient(circle at 50% 50%, rgba(56,189,248,.04) 0%, transparent 70%);
 }
 .vp-ph .phi { font-size:26px; color:var(--border-hi) }
-.vp-ph span  { font-size:9px; color:var(--text-xs); text-align:center; line-height:1.5 }
-.vp-ph .dbl-hint { font-size:9px; color:var(--cyan); opacity:.7 }
+.vp-ph span  { font-size:10px; color:var(--text-dim); text-align:center; line-height:1.5 }
+.vp-ph .dbl-hint { font-size:10px; color:var(--cyan); opacity:.8 }
 .vp-display canvas { cursor:crosshair }
 .vp-display:hover .vp-ph { opacity:.5 }
 
 .vp-ctrl { padding:9px 10px; border-top:1px solid var(--border); background:var(--bg3) }
 .ctrl-row { display:flex; align-items:center; gap:8px; margin-bottom:7px }
 .ctrl-row:last-child { margin-bottom:0 }
-.ctrl-lbl { font-size:10px; color:var(--text-dim); min-width:56px; white-space:nowrap }
-.sv { font-size:10px; color:var(--cyan); min-width:32px; text-align:right; font-family:var(--mono) }
+.ctrl-lbl { font-size:11px; color:var(--text-dim); min-width:56px; white-space:nowrap; font-weight:600 }
+.sv { font-size:11px; color:var(--cyan); min-width:32px; text-align:right; font-family:var(--mono) }
 .ctrl-sep { width:1px; height:16px; background:var(--border) }
 
 /* FT region overlay */
@@ -541,16 +541,16 @@ input[type=range] {
 }
 .pgroup { display:flex; flex-direction:column; gap:8px; flex:1; min-width:280px }
 .pgroup.hidden { display:none }
-.prow { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--text-dim) }
-.prow label { min-width:160px; color:var(--text-dim); font-size:11px }
+.prow { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-dim) }
+.prow label { min-width:160px; color:var(--text-dim); font-size:12px; font-weight:600 }
 .pval {
-  font-size:11px; color:var(--cyan); min-width:48px; text-align:right;
-  font-family:var(--mono);
+  font-size:12px; color:var(--cyan); min-width:56px; text-align:right;
+  font-family:var(--mono); font-weight:700;
 }
 .pnote {
-  font-size:10px; color:var(--text-xs); font-style:italic;
+  font-size:11px; color:var(--text-dim); font-style:italic;
   margin-top:2px; line-height:1.6;
-  padding:5px 8px; background:var(--bg3); border-radius:4px;
+  padding:6px 10px; background:var(--bg3); border-radius:4px;
   border-left:2px solid var(--cyan-dim);
 }
 
@@ -597,10 +597,10 @@ input[type=range] {
 .toast {
   padding:11px 18px; border-radius:var(--r);
   background:var(--bg2); border:1px solid var(--border-hi);
-  font-size:12px; color:var(--text);
+  font-size:13px; color:var(--text);
   box-shadow:0 8px 32px rgba(0,0,0,.5);
   animation:slideIn .2s ease;
-  display:flex; align-items:center; gap:8px; max-width:320px;
+  display:flex; align-items:center; gap:8px; max-width:340px;
   pointer-events:all;
 }
 .toast.ok  { border-color:rgba(52,211,153,.5); border-left:3px solid var(--green) }
@@ -622,8 +622,60 @@ input[type=range] {
 .hidden { display:none !important }
 
 
-/* ── Brightness/Contrast canvas filter ──────────────── */
+/* ── B/C drag cursor hint on hover ──────────────────── */
+.vp-display:not(.dragging):hover::after,
+.emp-display:not(.dragging):hover::after,
+.out-display:not(.dragging):hover::after {
+  content: '↕ Drag up/down → Brightness  ·  ↔ Drag left/right → Contrast';
+  position:absolute; bottom:30px; left:50%; transform:translateX(-50%);
+  font-size:9px; font-family:var(--mono); letter-spacing:.3px;
+  color:rgba(224,235,255,.65); background:rgba(8,11,18,.7);
+  padding:3px 9px; border-radius:4px; pointer-events:none;
+  white-space:nowrap; border:1px solid rgba(255,255,255,.08);
+  z-index:10;
+}
 canvas { image-rendering:crisp-edges }
+
+/* ── Brightness/Contrast HUD overlay ───────────────── */
+.bc-hud {
+  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  z-index:50; pointer-events:none;
+  display:none; flex-direction:column; gap:5px; align-items:center;
+  opacity:0; transition:opacity .15s;
+}
+.bc-hud.visible { display:flex; opacity:1 }
+.bc-hud-row {
+  display:flex; align-items:center; gap:7px;
+  padding:5px 11px; border-radius:6px;
+  background:rgba(8,11,18,.88); border:1px solid var(--border-hi);
+  backdrop-filter:blur(8px);
+  box-shadow:0 4px 16px rgba(0,0,0,.5);
+  font-family:var(--mono); font-size:11px; white-space:nowrap;
+  min-width:140px;
+}
+.bc-hud-icon { font-size:13px; opacity:.9 }
+.bc-hud-label { color:var(--text-dim); font-weight:600; font-size:10px; letter-spacing:.5px; text-transform:uppercase }
+.bc-hud-hint {
+  font-size:9px; color:var(--text-xs); font-family:var(--mono);
+  letter-spacing:.3px; padding:2px 8px;
+  background:rgba(8,11,18,.7); border-radius:4px;
+  border:1px solid var(--border);
+}
+/* ── B/C reset button ───────────────────────────────── */
+.bc-reset-btn {
+  position:absolute; bottom:7px; right:7px; z-index:20;
+  display:none; align-items:center; gap:4px;
+  padding:3px 8px; border-radius:5px; cursor:pointer;
+  background:rgba(8,11,18,.82); border:1px solid var(--border-hi);
+  color:var(--text-dim); font-family:var(--mono); font-size:9px;
+  font-weight:600; letter-spacing:.4px;
+  backdrop-filter:blur(6px); transition:color var(--tr), border-color var(--tr);
+  white-space:nowrap;
+}
+.bc-reset-btn:hover { color:var(--cyan); border-color:var(--cyan) }
+.vp-display:hover .bc-reset-btn,
+.emp-display:hover .bc-reset-btn,
+.out-display:hover .bc-reset-btn { display:flex }
 </style>
 </head>
 <body>
@@ -736,17 +788,21 @@ canvas { image-rendering:crisp-edges }
     <div class="tgroup">
       <span class="tlbl">Resize Policy</span>
       <div class="seg">
-        <button class="seg-btn on" onclick="MixerState.resizePolicy='smallest'; selectSeg(this)">Smallest</button>
-        <button class="seg-btn"   onclick="MixerState.resizePolicy='largest';  selectSeg(this)">Largest</button>
-        <button class="seg-btn"   onclick="MixerState.resizePolicy='fixed';    selectSeg(this)">Fixed 512</button>
+        <button class="seg-btn on" onclick="MixerState.resizePolicy='smallest'; selectSeg(this); Mixer.applyResizePolicy()">Smallest</button>
+        <button class="seg-btn"   onclick="MixerState.resizePolicy='largest';  selectSeg(this); Mixer.applyResizePolicy()">Largest</button>
+        <button class="seg-btn"   onclick="MixerState.resizePolicy='fixed';    selectSeg(this); Mixer.applyResizePolicy()">Fixed 512</button>
       </div>
     </div>
     <div class="tdivider"></div>
     <div class="tgroup">
       <label class="tlabel">
-        <input type="checkbox" id="keepAspect" checked onchange="MixerState.keepAspect=this.checked">
+        <input type="checkbox" id="keepAspect" checked onchange="MixerState.keepAspect=this.checked; Mixer.applyResizePolicy()">
         Keep Aspect
       </label>
+    </div>
+    <div class="tdivider"></div>
+    <div class="tgroup">
+      <button class="btn-ghost" style="padding:5px 14px; font-size:11px" onclick="Mixer.resetSizes()">↺ Reset Sizes</button>
     </div>
     <div class="tdivider"></div>
     <div class="tgroup">
@@ -788,8 +844,6 @@ canvas { image-rendering:crisp-edges }
       </button>
     </div>
     <div class="comp-legend">
-      <span class="comp-a">▸ Slider A = Primary component weight</span>
-      <span class="comp-b">▸ Slider B = Secondary component weight</span>
     </div>
   </div>
 
@@ -1492,12 +1546,59 @@ function showWinSigma(show) {
 }
 
 // ══════════════════════════════════════════════════════════
-//  Brightness / Contrast drag
+//  Brightness / Contrast drag  (with live HUD indicator)
 // ══════════════════════════════════════════════════════════
 function initBC(el) {
   let dragging = false, sx, sy, sb = 0, sc = 0;
   const canvas = el.querySelector('canvas');
   if (!canvas) return;
+
+  // Create HUD overlay — shows direction labels only (no live values)
+  const hud = document.createElement('div');
+  hud.className = 'bc-hud';
+  hud.innerHTML = `
+    <div class="bc-hud-row bc-hud-b">
+      <span class="bc-hud-icon">↕</span>
+      <span class="bc-hud-label">Drag up / down → Brightness</span>
+    </div>
+    <div class="bc-hud-row bc-hud-c">
+      <span class="bc-hud-icon">↔</span>
+      <span class="bc-hud-label">Drag left / right → Contrast</span>
+    </div>
+  `;
+  el.style.position = 'relative';
+  el.appendChild(hud);
+
+  // Reset button — visible on hover, resets B/C to neutral
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'bc-reset-btn';
+  resetBtn.title = 'Reset brightness & contrast';
+  resetBtn.innerHTML = '⟳ Reset B/C';
+  el.appendChild(resetBtn);
+
+  // Helper: redraw canvas at neutral B/C from its cached URL
+  function applyBC(b, c) {
+    if (!canvas._lastUrl) return;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = () => {
+      canvas.width  = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      ctx.filter = `brightness(${100 + b}%) contrast(${100 + c}%)`;
+      ctx.drawImage(img, 0, 0);
+      ctx.filter = 'none';
+    };
+    img.src = canvas._lastUrl;
+  }
+
+  resetBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    canvas._bc = {b: 0, c: 0};
+    applyBC(0, 0);
+  });
+
+  function showHud() { hud.classList.add('visible') }
+  function hideHud() { hud.classList.remove('visible') }
 
   el.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
@@ -1506,6 +1607,7 @@ function initBC(el) {
     sb = (canvas._bc?.b ?? 0);
     sc = (canvas._bc?.c ?? 0);
     el.classList.add('dragging');
+    showHud();
     e.preventDefault();
   });
   window.addEventListener('mousemove', e => {
@@ -1515,21 +1617,14 @@ function initBC(el) {
     const b = Math.max(-100, Math.min(200, sb + dy * -.5));
     const c = Math.max(-100, Math.min(200, sc + dx * .5));
     canvas._bc = {b, c};
-    if (canvas._lastUrl) {
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        canvas.width  = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        ctx.filter = `brightness(${100 + b}%) contrast(${100 + c}%)`;
-        ctx.drawImage(img, 0, 0);
-        ctx.filter = 'none';
-      };
-      img.src = canvas._lastUrl;
-    }
+    applyBC(b, c);
   });
   window.addEventListener('mouseup', () => {
-    if (dragging) { dragging = false; el.classList.remove('dragging') }
+    if (dragging) {
+      dragging = false;
+      el.classList.remove('dragging');
+      setTimeout(hideHud, 800);
+    }
   });
 }
 
@@ -1624,6 +1719,9 @@ function buildViewports() {
     initBC(document.getElementById(`vpImgDisp${i}`));
     initBC(document.getElementById(`vpFtDisp${i}`));
   }
+  // Init BC for output port displays
+  initBC(document.getElementById('outDisp1'));
+  initBC(document.getElementById('outDisp2'));
   // File input events
   document.getElementById('mixerFile').addEventListener('change', e => {
     Mixer.onFile(e);
@@ -1645,6 +1743,11 @@ const Mixer = {
     try {
       const r = await Backend.upload('mixer/upload', f);
       MixerState.images[idx] = { id: r.image_id, w: r.width, h: r.height };
+      // Reset B/C for this slot's image panel on new upload
+      const _imgCv = document.getElementById(`vp-img-canvas-${idx}`);
+      if (_imgCv) _imgCv._bc = {b: 0, c: 0};
+      const _ftCv = document.getElementById(`vp-ft-canvas-${idx}`);
+      if (_ftCv) _ftCv._bc = {b: 0, c: 0};
       await drawToCanvas(`vp-img-canvas-${idx}`, r.thumbnail);
       document.getElementById(`vpSize${idx}`).textContent = `${r.width}×${r.height}`;
       document.getElementById(`vpCard${idx}`).classList.add('loaded');
@@ -1725,6 +1828,64 @@ const Mixer = {
       if (lb) lb.textContent = labelB;
     }
     toast(`Mode: ${mode === 'real_imag' ? 'Real + Imaginary' : 'Magnitude + Phase'}`, 'inf');
+  },
+
+  // ── Internal helper: refresh viewport visuals after a resize ────
+  async _refreshSlotsFromResults(results) {
+    for (let i = 0; i < 4; i++) {
+      const img = MixerState.images[i];
+      if (!img || !results[img.id]) continue;
+      const info = results[img.id];
+      // Update in-memory dimensions
+      img.w = info.width;
+      img.h = info.height;
+      // Refresh image thumbnail canvas
+      await drawToCanvas(`vp-img-canvas-${i}`, info.thumbnail);
+      // Update the live size badge
+      document.getElementById(`vpSize${i}`).textContent = `${info.width}×${info.height}`;
+      // Update upload button label
+      const upBtn = document.getElementById(`upBtn${i}`);
+      if (upBtn && upBtn.classList.contains('loaded')) {
+        upBtn.innerHTML = `<span class="u-icon">✓</span> Slot ${i+1}: ${info.width}×${info.height} — Click to replace`;
+      }
+      // Refresh FT component display to match new FFT
+      const compSel = document.querySelector(`#vpCard${i} select`);
+      const comp    = compSel ? compSel.value : 'magnitude';
+      try {
+        const ftR = await Backend.post('mixer/ft_component',
+                      { image_id: img.id, component: comp });
+        await drawToCanvas(`vp-ft-canvas-${i}`, ftR.data_url);
+      } catch(_) { /* non-fatal: FT refresh failed, image still updated */ }
+    }
+    this.redrawRegions();
+  },
+
+  // Apply the currently selected resize policy to all loaded images immediately
+  async applyResizePolicy() {
+    const loaded = MixerState.images.filter(Boolean);
+    if (!loaded.length) return; // nothing to resize yet — silently ignore
+    try {
+      const r = await Backend.post('mixer/resize', {
+        image_ids:     MixerState.images.map(m => m ? m.id : null),
+        resize_policy: MixerState.resizePolicy,
+        keep_aspect:   MixerState.keepAspect,
+      });
+      await this._refreshSlotsFromResults(r.results);
+      toast(`Resize → ${MixerState.resizePolicy} ✓`, 'ok');
+    } catch(ex) { toast(`Resize error: ${ex.message}`, 'err') }
+  },
+
+  // Restore all loaded images to their original (upload-time) dimensions
+  async resetSizes() {
+    const loaded = MixerState.images.filter(Boolean);
+    if (!loaded.length) { toast('No images loaded to reset', 'err'); return; }
+    try {
+      const r = await Backend.post('mixer/reset_sizes', {
+        image_ids: MixerState.images.map(m => m ? m.id : null),
+      });
+      await this._refreshSlotsFromResults(r.results);
+      toast('Sizes reset to original ✓', 'ok');
+    } catch(ex) { toast(`Reset error: ${ex.message}`, 'err') }
   },
 
   async mix() {
@@ -1895,6 +2056,11 @@ const Emp = {
       toast('Loading image…', 'inf');
       const r = await Backend.upload('emphasizer/upload', f);
       EmpState.imageId = r.image_id;
+      // Reset B/C on all 4 emphasizer panels for the new image
+      ['spatialOrig','spatialResult','freqOrig','freqResult'].forEach(p => {
+        const cv = document.getElementById(`emp-c-${p}`);
+        if (cv) cv._bc = {b: 0, c: 0};
+      });
       await drawToCanvas('emp-c-spatialOrig', r.thumbnail);
       // Ensure the freqOrig dropdown shows 'magnitude' (the correct default)
       EmpState.viewModes['freqOrig'] = 'magnitude';
