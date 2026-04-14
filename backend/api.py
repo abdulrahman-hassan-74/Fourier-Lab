@@ -97,7 +97,8 @@ def mixer_mix():
     body = request.get_json(force=True) or {}
 
     image_ids      = body.get('image_ids',      [None]*4)
-    weights        = body.get('weights',         [1.0]*4)
+    weights_a      = body.get('weights_a',      body.get('weights', [1.0]*4))
+    weights_b      = body.get('weights_b',      body.get('weights', [1.0]*4))
     regions        = body.get('regions',         ['inner']*4)
     region_size    = float(body.get('region_size',    50))
     component_mode = body.get('component_mode', 'mag_phase')
@@ -126,7 +127,8 @@ def mixer_mix():
         t = mixer_engine.run_in_thread(
             _mix_abort_event,
             image_ids       = image_ids,
-            weights         = weights,
+            weights_a       = weights_a,
+            weights_b       = weights_b,
             regions         = regions,
             region_size_pct = region_size,
             component_mode  = component_mode,

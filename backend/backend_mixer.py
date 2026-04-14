@@ -220,7 +220,8 @@ class MixerEngine:
     def compute_weighted_mix(
         self,
         image_ids:       list,
-        weights:         list,
+        weights_a:       list,   # primary weights   — magnitude (mag_phase) or real (real_imag)
+        weights_b:       list,   # secondary weights — phase     (mag_phase) or imaginary (real_imag)
         regions:         list,
         region_size_pct: float,
         component_mode:  str,
@@ -229,20 +230,31 @@ class MixerEngine:
         abort_event:     threading.Event | None = None,
     ) -> np.ndarray:
         """
-        1. Extract masked FFT regions for each valid image.
-        2. Apply component-mode weighting.
-        3. Compute weighted-average complex FFT.
-        4. IFFT → normalise → uint8.
+        Weighted IFFT mix with *separate* weights for the two FT components.
+
+        mag_phase mode
+        --------------
+        weights_a[i]  — how much image i contributes to the combined magnitude
+        weights_b[i]  — how much image i contributes to the combined phase
+                        (circular/phasor mean: sum of unit-phasors weighted by w_b)
+
+        real_imag mode
+        --------------
+        weights_a[i]  — weight applied to image i's real component
+        weights_b[i]  — weight applied to image i's imaginary component
         """
-        valid = [(iid, w, r)
-                 for iid, w, r in zip(image_ids, weights, regions)
-                 if iid]
+        valid = [
+            (iid, wa, wb, r)
+            for iid, wa, wb, r in zip(image_ids, weights_a, weights_b, regions)
+            if iid
+        ]
         if not valid:
             raise ValueError('No valid images provided.')
 
+        # ── Slow-mode delay ───────────────────────────────────────────
         if slow_mode and delay_ms > 0:
             elapsed = 0
-            step    = 200  # ms
+            step    = 200
             while elapsed < delay_ms:
                 if abort_event and abort_event.is_set():
                     raise InterruptedError('Mix aborted.')
@@ -252,31 +264,67 @@ class MixerEngine:
         if abort_event and abort_event.is_set():
             raise InterruptedError('Mix aborted.')
 
-        # Build list of complex FFT arrays with weights applied
-        weighted_ffts = []
-        total_weight  = 0.0
+        # Determine spatial shape from first valid processor
+        first_proc = self._registry.get(valid[0][0])
+        H, W = first_proc.fft_result.shape
 
-        for iid, w, region in valid:
-            proc    = self._registry.get(iid)
-            fft_reg = proc.get_fft_region(region, region_size_pct)
+        # ── Component-mode mixing ─────────────────────────────────────
+        if component_mode == 'real_imag':
+            # Weighted average of real and imaginary parts independently
+            real_acc = np.zeros((H, W), dtype=np.float64)
+            imag_acc = np.zeros((H, W), dtype=np.float64)
+            total_wa = 0.0
+            total_wb = 0.0
 
-            if component_mode == 'real_imag':
-                mixed = (fft_reg.real * w) + 1j * (fft_reg.imag * w)
-            else:  # mag_phase
-                mag   = np.abs(fft_reg) * w
-                phase = np.angle(fft_reg)
-                mixed = mag * np.exp(1j * phase)
+            for iid, wa, wb, region in valid:
+                proc    = self._registry.get(iid)
+                fft_reg = proc.get_fft_region(region, region_size_pct)
+                real_acc += fft_reg.real * wa
+                imag_acc += fft_reg.imag * wb
+                total_wa += wa
+                total_wb += wb
 
-            weighted_ffts.append(mixed)
-            total_weight += w
+            if total_wa > 0:
+                real_acc /= total_wa
+            if total_wb > 0:
+                imag_acc /= total_wb
+
+            combined = real_acc + 1j * imag_acc
+
+        else:  # mag_phase
+            # Magnitude: weighted average of |FFT|
+            # Phase:     circular/phasor mean (sum of unit-phasors × w_b)
+            mag_acc   = np.zeros((H, W), dtype=np.float64)
+            phase_vec = np.zeros((H, W), dtype=np.complex128)
+            total_wa  = 0.0
+            total_wb  = 0.0
+
+            for iid, wa, wb, region in valid:
+                proc    = self._registry.get(iid)
+                fft_reg = proc.get_fft_region(region, region_size_pct)
+                mag_acc   += np.abs(fft_reg) * wa
+                phase_vec += np.exp(1j * np.angle(fft_reg)) * wb
+                total_wa  += wa
+                total_wb  += wb
+
+            if total_wa > 0:
+                mag_acc /= total_wa
+
+            if total_wb > 0:
+                # Normalise to unit magnitude → pure phase direction
+                pv_abs = np.abs(phase_vec)
+                pv_abs[pv_abs == 0] = 1.0
+                phase_unit = phase_vec / pv_abs
+            else:
+                # All phase weights are zero → use flat (zero) phase
+                phase_unit = np.ones((H, W), dtype=np.complex128)
+
+            combined = mag_acc * phase_unit
 
         if abort_event and abort_event.is_set():
             raise InterruptedError('Mix aborted.')
 
-        combined = np.sum(weighted_ffts, axis=0)
-        if total_weight > 0:
-            combined /= total_weight
-
+        # ── IFFT → normalise → uint8 ──────────────────────────────────
         spatial = np.fft.ifft2(np.fft.ifftshift(combined))
         result  = np.abs(spatial)
 

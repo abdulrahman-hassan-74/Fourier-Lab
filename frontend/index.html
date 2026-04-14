@@ -780,10 +780,10 @@ canvas { image-rendering:crisp-edges }
   <div class="comp-mode-bar">
     <span class="tlbl">Component Mode</span>
     <div class="seg">
-      <button class="seg-btn on" onclick="MixerState.componentMode='mag_phase'; selectSeg(this)">
+      <button class="seg-btn on" onclick="MixerState.componentMode='mag_phase'; selectSeg(this); Mixer.updateSliderLabels()">
         Magnitude + Phase
       </button>
-      <button class="seg-btn" onclick="MixerState.componentMode='real_imag'; selectSeg(this)">
+      <button class="seg-btn" onclick="MixerState.componentMode='real_imag'; selectSeg(this); Mixer.updateSliderLabels()">
         Real + Imaginary
       </button>
     </div>
@@ -1537,15 +1537,18 @@ function initBC(el) {
 //  PART A — MIXER
 // ══════════════════════════════════════════════════════════
 const MixerState = {
-  images:        [null, null, null, null],
-  weights:       [1.0, 1.0, 1.0, 1.0],
-  regions:       ['inner', 'inner', 'inner', 'inner'],
-  regionSize:    50,
-  componentMode: 'mag_phase',
-  resizePolicy:  'smallest',
-  keepAspect:    true,
-  outputPort:    1,
-  abort:         null,
+  images:          [null, null, null, null],
+  weightsA:        [1.0, 1.0, 1.0, 1.0],   // primary:   magnitude | real
+  weightsB:        [1.0, 1.0, 1.0, 1.0],   // secondary: phase     | imaginary
+  regions:         ['inner', 'inner', 'inner', 'inner'],
+  regionSize:      50,
+  componentMode:   'mag_phase',
+  resizePolicy:    'smallest',
+  keepAspect:      true,
+  outputPort:      1,
+  abort:           null,
+  resultImageIds:  [null, null],            // per output port
+  resultDataUrls:  [null, null],            // per output port
 };
 
 const SLOT_COLORS = ['var(--cyan)', 'var(--amber)', 'var(--green)', 'var(--purple)'];
@@ -1589,11 +1592,19 @@ function buildViewports() {
             <option value="imaginary">FT Imaginary</option>
           </select>
         </div>
-        <div class="ctrl-row">
-          <span class="ctrl-lbl">Weight</span>
+        <div class="ctrl-row" id="wRowA${i}">
+          <span class="ctrl-lbl" id="wLblA${i}" style="min-width:62px;color:var(--cyan)">Mag Wt</span>
           <input type="range" min="0" max="2" step="0.05" value="1"
-                 oninput="document.getElementById('wv${i}').textContent=(+this.value).toFixed(2)+'×'; MixerState.weights[${i}]=+this.value">
-          <span class="sv" id="wv${i}">1.00×</span>
+                 style="accent-color:var(--cyan)"
+                 oninput="document.getElementById('wvA${i}').textContent=(+this.value).toFixed(2)+'×'; MixerState.weightsA[${i}]=+this.value">
+          <span class="sv" id="wvA${i}" style="color:var(--cyan)">1.00×</span>
+        </div>
+        <div class="ctrl-row" id="wRowB${i}">
+          <span class="ctrl-lbl" id="wLblB${i}" style="min-width:62px;color:var(--purple)">Phase Wt</span>
+          <input type="range" min="0" max="2" step="0.05" value="1"
+                 style="accent-color:var(--purple)"
+                 oninput="document.getElementById('wvB${i}').textContent=(+this.value).toFixed(2)+'×'; MixerState.weightsB[${i}]=+this.value">
+          <span class="sv" id="wvB${i}" style="color:var(--purple)">1.00×</span>
         </div>
         <div class="ctrl-row">
           <span class="ctrl-lbl">Region</span>
@@ -1702,6 +1713,20 @@ const Mixer = {
     document.getElementById('outCard2').classList.toggle('active-port', port === 2);
   },
 
+  // Update slider A/B labels when component mode changes
+  updateSliderLabels() {
+    const mode   = MixerState.componentMode;
+    const labelA = mode === 'real_imag' ? 'Real Wt'  : 'Mag Wt';
+    const labelB = mode === 'real_imag' ? 'Imag Wt'  : 'Phase Wt';
+    for (let i = 0; i < 4; i++) {
+      const la = document.getElementById(`wLblA${i}`);
+      const lb = document.getElementById(`wLblB${i}`);
+      if (la) la.textContent = labelA;
+      if (lb) lb.textContent = labelB;
+    }
+    toast(`Mode: ${mode === 'real_imag' ? 'Real + Imaginary' : 'Magnitude + Phase'}`, 'inf');
+  },
+
   async mix() {
     const loaded = MixerState.images.filter(Boolean);
     if (!loaded.length) { toast('Load at least one image first', 'err'); return }
@@ -1714,7 +1739,8 @@ const Mixer = {
     document.getElementById('mixLabel').textContent = '⏳ Computing…';
     const payload = {
       image_ids:      MixerState.images.map(m => m ? m.id : null),
-      weights:        MixerState.weights,
+      weights_a:      MixerState.weightsA,
+      weights_b:      MixerState.weightsB,
       regions:        MixerState.regions,
       region_size:    MixerState.regionSize,
       component_mode: MixerState.componentMode,
@@ -1727,6 +1753,12 @@ const Mixer = {
       pb.style.width = '100%';
       setTimeout(() => pw.classList.remove('active'), 600);
       const port = MixerState.outputPort;
+      // Store result state for the updateOutput dropdown
+      MixerState.resultImageIds[port - 1] = r.result_image_id;
+      MixerState.resultDataUrls[port - 1] = r.result_data_url;
+      // Reset the output dropdown back to "Result Image"
+      const sel = document.querySelector(`#outCard${port} select`);
+      if (sel) sel.value = 'result';
       await drawToCanvas(`out-canvas-${port}`, r.result_data_url);
       document.getElementById(`outDisp${port}`).querySelector('.vp-ph').style.display = 'none';
       toast('Mix complete ✓', 'ok');
@@ -1744,7 +1776,33 @@ const Mixer = {
     if (MixerState.abort) { MixerState.abort.abort(); toast('Cancelled', 'inf') }
   },
 
-  updateOutput(port, comp) { toast(`Output ${port}: showing ${comp}`, 'inf') },
+  // Show a chosen FT component (or the result image) in an output port
+  async updateOutput(port, comp) {
+    const resultImageId = MixerState.resultImageIds[port - 1];
+    const resultDataUrl = MixerState.resultDataUrls[port - 1];
+    if (!resultImageId && comp !== 'result') {
+      toast(`Run Mix first to get a result on Port ${port}`, 'err'); return;
+    }
+    try {
+      if (comp === 'result') {
+        if (resultDataUrl) {
+          await drawToCanvas(`out-canvas-${port}`, resultDataUrl);
+          toast(`Port ${port}: Result Image`, 'inf');
+        } else {
+          toast(`No result on Port ${port} yet — click Mix & Apply`, 'err');
+        }
+      } else {
+        if (!resultImageId) {
+          toast(`No result on Port ${port} yet — click Mix & Apply`, 'err'); return;
+        }
+        const r = await Backend.post('mixer/ft_component',
+                    { image_id: resultImageId, component: comp });
+        await drawToCanvas(`out-canvas-${port}`, r.data_url);
+        document.getElementById(`outDisp${port}`).querySelector('.vp-ph').style.display = 'none';
+        toast(`Port ${port}: FT ${comp}`, 'inf');
+      }
+    } catch(ex) { toast(`Output error: ${ex.message}`, 'err') }
+  },
 };
 
 // ══════════════════════════════════════════════════════════
