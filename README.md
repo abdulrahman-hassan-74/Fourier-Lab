@@ -1,120 +1,630 @@
-# 🌌 FourierLab — Precision Signal Processing Studio
+<div align="center">
 
-**Version:** 1.0.0 (2025 Edition)  
-**Core Technologies:** HTML5/JS/CSS (Frontend), Python 3.8+ (Flask, NumPy, SciPy, Pillow)
+<img width="1674" height="501" alt="Image" src="https://github.com/user-attachments/assets/7ee5ed14-75eb-45c4-b99f-7adab628629b" />
 
-FourierLab is a comprehensive, educational web application designed to help users interactively visualize, manipulate, and comprehend 2D Fourier Transforms (FT) of images. Built with a strict separation of concerns, the application ensures that complex matrix mathematics never block the web server, providing a buttery-smooth, cyberpunk-themed interface for real-time signal processing.
+# FourierLab — Signal Processing Studio
 
----
+### A full-stack interactive web application for exploring Fourier Transform properties on 2D images
 
-## 📑 Table of Contents
-1. [Project Overview](#-project-overview)
-2. [Features & Capabilities](#-features--capabilities)
-3. [System Architecture](#-system-architecture)
-4. [File-by-File Deep Dive](#-file-by-file-deep-dive)
-5. [The Mathematical Pipeline](#-the-mathematical-pipeline)
-6. [API & Data Flow](#-api--data-flow)
-7. [Installation & Setup](#-installation--setup)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.x-black?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![NumPy](https://img.shields.io/badge/NumPy-scientific-blue?style=flat-square&logo=numpy&logoColor=white)](https://numpy.org/)
+[![SciPy](https://img.shields.io/badge/SciPy-signal-blue?style=flat-square&logo=scipy&logoColor=white)](https://scipy.org/)
+[![License](https://img.shields.io/badge/License-Academic-green?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
-## 🔭 Project Overview
+## 📖 Table of Contents
 
-FourierLab is divided into two major educational workspaces:
-* **Part A: Magnitude/Phase Mixer** — Allows users to combine the structural data (Phase) of one image with the brightness/intensity data (Magnitude) of another.
-* **Part B: FT Properties Emphasizer** — Demonstrates 10 fundamental mathematical properties of the Fourier Transform, allowing users to apply transformations in either the spatial or frequency domains and observe the dual effects.
-
----
-
-## ✨ Features & Capabilities
-
-### Part A: Mixer Engine
-* **Non-Destructive Scaling:** Images are resized mathematically without compounding distortion, relying on immutable original pixel references.
-* **Real-time Component Extraction:** View the Magnitude, Phase, Real, or Imaginary components of any uploaded image.
-* **Asynchronous Mixing:** Magnitude/Phase combination calculations are delegated to background daemon threads to prevent UI freezing. 
-
-### Part B: Emphasizer Engine (The 10 Properties)
-The Emphasizer demonstrates the following properties interactively:
-1.  **Shift:** Translate an image in the spatial domain and watch the phase shift in the frequency domain.
-2.  **Complex Exponential:** Multiply the spatial image by a complex exponential and observe the frequency domain shift.
-3.  **Stretch:** Scale the image (watch the frequency domain compress as the spatial domain expands, and vice versa).
-4.  **Mirror:** Flip the image horizontally or vertically.
-5.  **Even/Odd Decomposition:** Deconstruct the signal into its symmetric (Even) and anti-symmetric (Odd) parts.
-6.  **Rotate:** Rotate the spatial matrix and observe the exact same rotation in the frequency matrix.
-7.  **Differentiate:** Apply X or Y derivatives to highlight edges.
-8.  **Integrate:** Apply mathematical integration across the X or Y axes.
-9.  **Windowing:** Apply Rectangular, Gaussian, Hamming, or Hanning windows to mitigate spectral leakage.
-10. **Repeated FT:** Apply the Fourier Transform multiple times consecutively to demonstrate the spatial reversal property.
-
----
-
-## 🏗 System Architecture
-
-The most critical design philosophy of FourierLab is the **"Thin API" Rule**. 
-
-1.  **No Math in the API:** `api.py` is strictly forbidden from importing `numpy` or `scipy`. It acts solely as a router and traffic controller.
-2.  **Abstract Mathematical Foundation:** All repetitive Fourier Transform logic (FFT, IFFT, normalizations) is centralized in an abstract base class (`base.py`).
-3.  **Registry Pattern for State:** Instead of sending massive complex matrices (which can be megabytes in size) back and forth over HTTP, the backend holds the images in memory using a `Registry` system. The frontend only communicates using lightweight UUID strings.
+- [Project Overview](#-project-overview)
+- [Architecture](#-architecture)
+- [Part A — FT Magnitude/Phase Mixer](#-part-a--ft-magnitudephase-mixer)
+  - [Image Viewports](#image-viewports)
+  - [FT Components Display](#ft-components-display)
+  - [Components Mixer](#components-mixer)
+  - [Regions Mixer](#regions-mixer)
+  - [Realtime Mixing & Threading](#realtime-mixing--threading)
+  - [Output Ports](#output-ports)
+  - [Brightness / Contrast](#brightness--contrast)
+- [Part B — FT Properties Emphasizer](#-part-b--ft-properties-emphasizer)
+  - [1. Shift](#1-shift)
+  - [2. Complex Exponential](#2-complex-exponential)
+  - [3. Stretch / Scale](#3-stretch--scale)
+  - [4. Mirror](#4-mirror)
+  - [5. Even / Odd Signal](#5-even--odd-signal)
+  - [6. Rotate](#6-rotate)
+  - [7. Differentiate](#7-differentiate)
+  - [8. Integrate](#8-integrate)
+  - [9. 2D Window](#9-2d-window)
+  - [10. Repeated Fourier Transform](#10-repeated-fourier-transform)
+  - [Domain Duality — Spatial ↔ Frequency](#domain-duality--spatial--frequency)
+  - [Four-Panel Viewer](#four-panel-viewer)
+- [Installation & Running](#-installation--running)
+- [Project Structure](#-project-structure)
+- [OOP Design & Code Practices](#-oop-design--code-practices)
+- [API Reference](#-api-reference)
 
 ---
 
-## 📂 File-by-File Deep Dive
+## 🌊 Project Overview
 
-### 1. `index.html` (The Frontend)
-A standalone, single-page application built without heavy JavaScript frameworks.
-* **Aesthetics:** Uses a cyberpunk-inspired palette (`--bg: #080b12`, cyan accents). Typography relies on `Syne` for UI displays and `Space Mono` for technical data readings.
-* **Connection Polling:** Contains a `checkBackend()` function that continuously pings the Flask server, updating a visual connection bar (`✓ Backend connected` vs `✗ Cannot reach Flask backend`).
-* **Dynamic Viewports:** Generates UI panels programmatically to display Spatial Original, Spatial Result, Frequency Original, and Frequency Result.
+**FourierLab** is an interactive browser-based signal processing studio built as a full-stack web application. It teaches and demonstrates the mathematical properties of the **2D Discrete Fourier Transform (DFT)** visually and interactively using grayscale images as 2D signals.
 
-### 2. `api.py` (The Routing Layer)
-A Flask-based REST API that glues the frontend to the mathematics.
-* **Static Serving:** Automatically resolves paths using `os.path.dirname` to safely serve `index.html` regardless of the launch directory.
-* **Concurrency Controls:** Utilizes `threading.Event()` (`_mix_abort_event`) and `threading.Lock()` (`_mix_lock`). If a user violently moves a mixing slider, the API fires an abort event to kill the currently running thread and immediately starts a new one, saving CPU cycles.
-* **Error Handling:** Implements standardized JSON error wrapping (`jsonify(error=str(e))`) with appropriate HTTP status codes (400, 404, 500).
+The project is divided into two independent but co-hosted modes:
 
-### 3. `base.py` (The Mathematical Core)
-Defines the `FTImageBase` abstract class.
-* **Logarithmic Scaling:** The `get_display_component` method intelligently handles magnitude by applying `np.log1p(np.abs(array))` so human eyes can actually perceive the frequency spikes.
-* **Phase Mapping:** Maps raw phase angles from the `[-π, π]` range into a viewable `[0, 255]` grayscale integer array.
-* **In-Memory Encoders:** The `to_data_url` method uses Python's `BytesIO` and `base64` modules to convert mathematical arrays directly into Base64 PNG strings. This means the server never pollutes the hard drive with temporary image files.
+| Mode | Purpose |
+|------|---------|
+| **Part A — FT Mixer** | Mix the Fourier components (magnitude, phase, real, imaginary) of up to 4 images to produce a new image via weighted IFFT |
+| **Part B — FT Emphasizer** | Apply and visualize 10 classic FT signal processing properties on a single image, in both spatial and frequency domains |
 
-### 4. `backend_mixer.py` (Part A Engine)
-Encapsulates single-image processing and multi-image mixing.
-* **`ImageFTProcessor`:** Maintains `original_pixels` (immutable float64) and `raw_pixels` (working copy). 
-* **Unit Phase Calculation:** During mixing, it extracts the phase direction by dividing the complex phase vector by its absolute value (`np.divide(phase_vec, pv_abs...)`), ensuring pure phase extraction without magnitude interference.
-
-### 5. `backend_emphasizer.py` (Part B Engine)
-Powers the 10 mathematical properties.
-* **`EmphasizedImage`:** Tracks 4 distinct states simultaneously for a single image:
-    1.  `original` (Spatial)
-    2.  `transformed` (Spatial)
-    3.  `fft_original` (Frequency)
-    4.  `fft_transformed` (Frequency)
-* **Action Dispatcher:** Uses a command pattern (`_dispatch_shift`, `_dispatch_rotate`, etc.) to securely parse incoming JSON parameters from the API and map them to SciPy/NumPy functions.
+> **Why images?** A 2D grayscale image is simply a 2D signal f(x, y). All FT properties that apply to 1D signals extend naturally to 2D — making images the perfect visual medium to study them.
 
 ---
 
-## 🧮 The Data Flow Pipeline
+## 🏗 Architecture
 
-How a single image is processed from upload to display:
-1.  **Upload:** User drags `cat.jpg` into the browser UI.
-2.  **HTTP POST:** `index.html` converts it to a binary blob and sends it to `/api/mixer/upload`.
-3.  **Ingestion:** `api.py` passes the file to `backend_mixer.py`.
-4.  **Math:** The backend converts it to grayscale, stores the original pixels, and calculates the 2D Fast Fourier Transform (`complex128`).
-5.  **Storage:** The image is stored in `ImageRegistry` under a unique UUID (e.g., `123e4567-e89b-12d3...`).
-6.  **Extraction:** The frontend requests the "Magnitude" component of `123e4567...`.
-7.  **Encoding:** `base.py` applies logarithmic scaling, converts to `uint8`, encodes as a Base64 PNG.
-8.  **Render:** The browser receives the Base64 string and updates the `<img src="...">` tag instantly.
+```
+fourierlab/
+├── api.py                  ← Flask REST API (thin glue layer, zero math)
+├── base.py                 ← Abstract base class: FFT/IFFT, normalise, data-URL
+├── backend_mixer.py        ← Part A: ImageFTProcessor, ImageRegistry, MixerEngine
+├── backend_emphasizer.py   ← Part B: EmphasizedImage, EmphasizerRegistry, ActionDispatcher
+└── index.html              ← Single-page frontend (vanilla JS, no framework)
+```
+
+### Data flow
+
+```
+Browser (index.html)
+      │  HTTP POST (JSON / multipart)
+      ▼
+  api.py  ←→  backend_mixer.py   (Part A math)
+          ←→  backend_emphasizer.py (Part B math)
+                    │
+                 base.py  (shared FFT helpers)
+```
+
+All mathematical operations live **inside the backend classes**. `api.py` contains zero NumPy/SciPy/PIL math. The frontend is a pure HTML/CSS/JS single file that communicates via REST to `http://localhost:5000`.
 
 ---
 
-## 🚀 Installation & Setup
+## ⚗️ Part A — FT Magnitude/Phase Mixer
+
+The Mixer lets you load up to **4 images** simultaneously, inspect their Fourier components, and produce a new image by combining their FFT spectra with customizable weights and frequency region masks.
+
+### Image Viewports
+
+Each of the 4 image slots provides two side-by-side displays:
+
+| Display | Content |
+|---------|---------|
+| **Left** | Fixed — the spatial image (pixel domain) |
+| **Right** | Selectable — one of: Magnitude · Phase · Real · Imaginary |
+
+**Double-click** any viewport to open a file browser and replace that image.
+
+> 📸 **[Screenshot: 4 image slots loaded with FT magnitude shown on the right panel of each]**
+
+---
+
+### FT Components Display
+
+For each loaded image the backend computes the centred 2D FFT and exposes four display modes:
+
+| Component | Math | Visual meaning |
+|-----------|------|----------------|
+| **Magnitude** | `log(1 + |F(u,v)|)` | Energy distribution across frequencies |
+| **Phase** | `∠F(u,v)` mapped to [0, 255] | Phase structure — encodes spatial arrangement |
+| **Real** | `Re{F(u,v)}` normalized | Real part of the complex spectrum |
+| **Imaginary** | `Im{F(u,v)}` normalized | Imaginary part of the complex spectrum |
+
+> 📸 **[Screenshot: same image showing Magnitude / Phase / Real / Imaginary in the FT dropdown]**
+
+---
+
+### Components Mixer
+
+The output image is constructed as:
+
+$$\text{Result} = \mathcal{F}^{-1}\left(\frac{\sum_{i} w_i \cdot F_i(u,v)}{\sum_i w_i}\right)$$
+
+Two mixing modes are available:
+
+| Mode | Formula applied per image |
+|------|--------------------------|
+| **Magnitude + Phase** | `w·|F| · e^(j·∠F)` — weight scales magnitude; phase is taken as-is |
+| **Real + Imaginary** | `w·Re{F} + j·w·Im{F}` — weight scales both real and imaginary parts |
+
+Each image slot has a **weight slider (0×–2×)** giving independent control.
+
+> 📸 **[Screenshot: weight sliders for each image, component mode selector, Mix & Apply button]**
+
+---
+
+### Regions Mixer
+
+For each image you can choose which part of the frequency spectrum to include in the mix:
+
+| Region | Frequencies included | Effect |
+|--------|---------------------|--------|
+| **Inner** (low frequencies) | Centre rectangle of the FFT | Overall structure, brightness, smooth blobs |
+| **Outer** (high frequencies) | Everything outside the rectangle | Edges, fine details, textures |
+
+- A **semi-transparent overlay rectangle** is drawn on the FT panel showing exactly which region is selected.
+- A **single region-size slider (5%–95%)** applies the same rectangle size to all 4 images simultaneously — ensuring unified regions as required.
+- The overlay updates in real-time as you drag the slider.
+
+> 📸 **[Screenshot: inner region selected on one image, outer on another — overlays visible on FT panels]**
+
+---
+
+### Realtime Mixing & Threading
+
+The IFFT computation runs in a **background daemon thread** using Python's `threading` module. This prevents the Flask server from blocking.
+
+**Cancel-and-restart pattern:** If you click Mix & Apply while a previous computation is still running, the old thread receives an abort signal via `threading.Event` and the new request starts immediately.
+
+**Slow mode** (available in Settings ⚙): artificially inserts a configurable delay (500ms–10s) before the IFFT to simulate a bottleneck. This lets you observe and test the threading cancel behavior.
+
+```
+User clicks "Mix & Apply"
+        │
+        ├── Is a previous thread running?
+        │       └── YES → set abort_event → join(timeout=0.5s)
+        │
+        └── Start new thread with fresh abort_event
+                    │
+                    ├── [optional slow-mode delay, checks abort every 200ms]
+                    │
+                    ├── Check abort_event → cancelled? → result = None
+                    │
+                    └── IFFT → normalize → return uint8 ndarray
+```
+
+A **progress bar** animates from 0% → 50% → 100% during the operation and auto-hides on completion.
+
+> 📸 **[Screenshot: progress bar active during a mix, Cancel button highlighted]**
+
+---
+
+### Output Ports
+
+Mix results can be sent to one of **two output viewports** (Port 1 or Port 2). Click the port selector in the toolbar to choose the active destination before mixing. Each output port also has a component dropdown to view the result's FT.
+
+> 📸 **[Screenshot: two output ports side by side, one showing the mixed result, port 1 highlighted as active]**
+
+---
+
+### Brightness / Contrast
+
+On **any** viewport (input images, FT panels, or output ports) you can adjust brightness and contrast via mouse drag:
+
+| Drag direction | Effect |
+|----------------|--------|
+| Up / Down | Brightness (±200%) |
+| Left / Right | Contrast (±200%) |
+
+This uses the browser's CSS `filter` property applied during canvas re-draw, preserving the original data for re-application.
+
+---
+
+## 🔬 Part B — FT Properties Emphasizer
+
+The Emphasizer mode lets you apply 10 classic Fourier Transform properties to a single image and observe both the spatial and frequency domain results simultaneously in a **4-panel view**.
+
+### Domain Duality — Spatial ↔ Frequency
+
+Every action (except Even/Odd and FT Repeat) can be applied in either domain:
+
+| Toggle | What happens |
+|--------|-------------|
+| **Spatial domain** (default) | Action applied to `f(x,y)` → result shown in spatial panels; FT automatically computed for frequency panels |
+| **Frequency domain** | Action applied directly to `F(u,v)` → result shown in frequency panels; IFFT automatically computed for spatial panels |
+
+This duality illustrates that operations in one domain have corresponding dual effects in the other — the mathematical backbone of FT theory.
+
+> 📸 **[Screenshot: domain toggle switch in the toolbar, showing frequency domain selected]**
+
+---
+
+### Four-Panel Viewer
+
+| Panel | Default label | Contents |
+|-------|--------------|---------|
+| Top-left | SPATIAL — Original | f(x,y) the loaded image |
+| Top-right | SPATIAL RESULT | f'(x,y) after applying the action |
+| Bottom-left | FREQUENCY — Original | F(u,v) = FFT of original |
+| Bottom-right | FREQUENCY RESULT | F'(u,v) = FFT of result |
+
+When frequency domain mode is toggled, labels swap to reflect that the action is being applied on the spectrum side.
+
+Each panel has its own component selector: **Image · Magnitude · Phase · Real · Imaginary**.
+
+> 📸 **[Screenshot: all 4 panels populated after applying an action, with component dropdowns visible]**
+
+---
+
+### 1. Shift
+
+Translates the image by (Δx, Δy) pixels.
+
+**Spatial domain:** `np.roll(f, shift_y, axis=0)` then `np.roll(..., shift_x, axis=1)` — circular wrap-around shift.
+
+**Frequency domain (Shift Theorem):**
+
+$$f(x - x_0,\ y - y_0) \xleftrightarrow{\mathcal{F}} F(u,v) \cdot e^{-j2\pi(u \cdot x_0 + v \cdot y_0)}$$
+
+A spatial shift multiplies the spectrum by a linear phase ramp — **the magnitude is unchanged, only the phase shifts**.
+
+**Controls:** Horizontal Shift slider (−256 to +256 px) · Vertical Shift slider (−256 to +256 px)
+
+> 📸 **[Screenshot: shift action applied, showing the shifted image in spatial result and unchanged magnitude in frequency result]**
+
+---
+
+### 2. Complex Exponential
+
+Multiplies the image by a complex sinusoidal modulator:
+
+$$g(x, y) = f(x, y) \cdot e^{j2\pi\left(\frac{u_0 x}{W} + \frac{v_0 y}{H}\right)}$$
+
+**Effect:** Modulation in the spatial domain = circular frequency shift in the spectrum. The DC peak in the FT moves by (u₀, v₀).
+
+**Frequency domain:** Equivalent to a circular roll of the spectrum by (u₀, v₀) positions.
+
+**Controls:** Frequency u₀ slider (horizontal, −128 to +128) · Frequency v₀ slider (vertical, −128 to +128)
+
+> 📸 **[Screenshot: complex exponential applied, showing the shifted DC peak in the frequency result panel]**
+
+---
+
+### 3. Stretch / Scale
+
+Scales the image by independent horizontal and vertical zoom factors using `scipy.ndimage.zoom`.
+
+**FT Scaling / Similarity Theorem:**
+
+$$f(ax, by) \xleftrightarrow{\mathcal{F}} \frac{1}{|ab|}\, F\!\left(\frac{u}{a}, \frac{v}{b}\right)$$
+
+Stretching spatially **compresses** the spectrum and vice versa. The result is padded/cropped to maintain the original canvas size.
+
+**Frequency domain:** The spectrum itself is zoomed, and the spatial result is obtained via IFFT.
+
+**Controls:** Horizontal Factor slider (0.1×–5×) · Vertical Factor slider (0.1×–5×)
+
+> 📸 **[Screenshot: image stretched 2× horizontally, frequency spectrum compressed 2× horizontally in response]**
+
+---
+
+### 4. Mirror
+
+Flips the image to create a symmetric composition.
+
+| Axis | Spatial operation | FT effect |
+|------|-------------------|-----------|
+| **Horizontal** | `np.fliplr(f)` | Conjugate reversal along u |
+| **Vertical** | `np.flipud(f)` | Conjugate reversal along v |
+| **Both** | `np.flip(f)` | 180° rotation of spectrum |
+
+**Frequency domain:** Flip the spectrum directly.
+
+**Controls:** Axis selector — Horizontal / Vertical / Both
+
+> 📸 **[Screenshot: mirror both axes applied — 2×2 symmetric image in spatial, symmetric spectrum in frequency]**
+
+---
+
+### 5. Even / Odd Signal
+
+Decomposes the image into its **even** or **odd** symmetric component around the image centre.
+
+| Symmetry | Formula | FT property |
+|----------|---------|-------------|
+| **Even** | $f_e(x,y) = \frac{f(x,y) + f(-x,-y)}{2}$ | FT is **purely real** (zero imaginary part) |
+| **Odd** | $f_o(x,y) = \frac{f(x,y) - f(-x,-y)}{2}$ | FT is **purely imaginary** (zero real part) |
+
+`f(-x,-y)` is computed via `np.flip(f)` which performs a 180° rotation — correct for circular (DFT) signals.
+
+**Frequency domain:** The same formula is applied directly on F(u,v).
+
+**Controls:** Symmetry type selector — Even / Odd
+
+> 📸 **[Screenshot: Even symmetry applied — imaginary panel of frequency result shows all-black (zero)]**
+
+---
+
+### 6. Rotate
+
+Rotates the image by any integer angle (0°–360° CCW).
+
+**FT Rotation Property:**
+
+$$f(x, y) \text{ rotated by } \theta \xleftrightarrow{\mathcal{F}} F(u, v) \text{ rotated by the same } \theta$$
+
+**Expand canvas** mode enlarges the output canvas to prevent clipping during rotation (uses PIL's `expand=True`).
+
+**Frequency domain:** The complex spectrum is rotated directly (real and imaginary parts separately), then IFFT for the spatial result.
+
+**Controls:** Rotation Angle slider (0°–360°) · Expand Canvas to Fit toggle
+
+> 📸 **[Screenshot: 45° rotation applied — spatial and frequency panels both rotated by 45°]**
+
+---
+
+### 7. Differentiate
+
+Applies the FT differentiation property to detect edges/gradients.
+
+**FT Differentiation Property:**
+
+$$\frac{\partial f}{\partial x} \xleftrightarrow{\mathcal{F}} j \cdot 2\pi u \cdot F(u,v)$$
+
+$$\frac{\partial f}{\partial y} \xleftrightarrow{\mathcal{F}} j \cdot 2\pi v \cdot F(u,v)$$
+
+**How it works:** Multiply the un-shifted FFT by the kernel `j·2πu` (or `j·2πv`), then IFFT. High frequencies (edges) are amplified; low frequencies are suppressed.
+
+| Direction | Kernel |
+|-----------|--------|
+| ∂/∂x (Horizontal) | `j·2π·U` |
+| ∂/∂y (Vertical) | `j·2π·V` |
+| \|∇\| Gradient Magnitude | `√(|∂x|² + |∂y|²)` |
+
+**Frequency domain:** Multiplies the spectrum itself by the kernel — differentiating the spectrum as a function of its own spatial frequency coordinates.
+
+**Controls:** Direction selector — ∂/∂x · ∂/∂y · |∇| Gradient
+
+> 📸 **[Screenshot: horizontal differentiation applied — vertical edges highlighted in spatial result, low frequencies suppressed in FT result]**
+
+---
+
+### 8. Integrate
+
+Applies the FT integration property — the inverse of differentiation.
+
+**FT Integration Property:**
+
+$$\int f\, dx \xleftrightarrow{\mathcal{F}} \frac{F(u,v)}{j \cdot 2\pi u}$$
+
+**DC zeroed:** The DC component (u=0 or v=0) is forced to zero to avoid division by zero, removing the undefined constant of integration.
+
+**Effect:** Suppresses high frequencies and boosts low frequencies — a low-pass smoothing/blurring effect.
+
+**Frequency domain:** Divides the spectrum itself by the kernel, preserving the dual nature of the operation.
+
+**Controls:** Direction selector — ∫dx Horizontal · ∫dy Vertical
+
+> 📸 **[Screenshot: integration applied — blurred/smoothed image in spatial result, high frequencies suppressed in FT]**
+
+---
+
+### 9. 2D Window
+
+Multiplies the image by a 2D window function to reduce spectral leakage. All window parameters are fully user-controllable.
+
+**Available window types:**
+
+| Type | Formula | Use case |
+|------|---------|---------|
+| **Rectangular** | `1` inside region, `0` outside | Sharpest cutoff but highest side-lobes |
+| **Gaussian** | `exp(-(x²+y²) / 2σ²)` | Smooth falloff, no side-lobes |
+| **Hamming** | `0.54 - 0.46·cos(2πn)` inside region | Good side-lobe suppression |
+| **Hanning** | `0.5·(1 - cos(2πn))` inside region | Better side-lobe than Hamming at main-lobe cost |
+
+**Controls:**
+- Window Type — Rectangular / Gaussian / Hamming / Hanning
+- Gaussian Sigma σ (Gaussian only)
+- Window Width (px)
+- Window Height (px)
+- Center X (px)
+- Center Y (px)
+
+**Frequency domain:** Window applied directly to the spectrum — multiplying the spectrum by a window modifies the spatial image via convolution with the window's FT.
+
+> 📸 **[Screenshot: Gaussian window applied — image vignetted in spatial result, corresponding convolution effect in FT]**
+
+---
+
+### 10. Repeated Fourier Transform
+
+Applies the FFT N times sequentially, demonstrating the **periodicity property** of the DFT:
+
+| N (mod 4) | Result |
+|-----------|--------|
+| **0** | Identity — original image (scaled) |
+| **1** | The frequency spectrum F(u,v) |
+| **2** | Time-reversed image f(-x,-y) |
+| **3** | Inverse-like transform |
+| **4** | Back to original (cycle resets) |
+
+This uses raw `np.fft.fft2` without `fftshift` in the chain — `fftshift` is display-only and must not be baked into the iteration.
+
+**Controls:** Number of FFT Applications N (1–12)
+
+> 📸 **[Screenshot: N=2 applied — time-reversed (flipped) image in spatial result panel]**
+
+---
+
+## 🚀 Installation & Running
 
 ### Prerequisites
-* Python 3.8 or higher.
-* A modern web browser (Chrome, Firefox, Edge, Safari).
 
-### 1. Install Dependencies
-Open your terminal and install the required numerical and web routing libraries:
+- Python 3.10 or higher
+- pip
+
+### Step 1 — Install dependencies
+
 ```bash
-pip install flask flask-cors numpy scipy pillow
+pip install flask flask-cors pillow numpy scipy
+```
+
+### Step 2 — Organize project files
+
+Place all files in the same folder:
+
+```
+fourierlab/
+├── api.py
+├── base.py
+├── backend_mixer.py
+├── backend_emphasizer.py
+└── index.html
+```
+
+### Step 3 — Start the backend
+
+```bash
+python api.py
+```
+
+You should see:
+```
+ * Running on http://0.0.0.0:5000
+ * Debug mode: on
+```
+
+### Step 4 — Open in browser
+
+**Option A — Recommended (served by Flask):**
+```
+http://localhost:5000
+```
+
+**Option B — Open index.html directly from IDE (JetBrains, VS Code):**
+
+This also works. The JavaScript `const FLASK_BASE = 'http://localhost:5000'` constant ensures all API calls go to Flask on port 5000, regardless of which port the IDE's preview server uses.
+
+### Backend Connection Status
+
+When the page loads, it automatically checks the Flask connection and shows a **status indicator** in the top bar:
+
+| Indicator | Meaning |
+|-----------|---------|
+| 🟡 Connecting… | Initial connection check in progress |
+| 🟢 Backend connected | Flask is running, all endpoints reachable |
+| 🔴 Offline — click to retry | Flask is not running or unreachable |
+
+A **settings panel** (⚙ icon) shows per-endpoint status for the server root, Mixer API, and Emphasizer API.
+
+---
+
+## 📁 Project Structure
+
+```
+fourierlab/
+│
+├── base.py                         ← Abstract base (FTImageBase)
+│   ├── _normalize(arr)             ← Linear stretch → uint8
+│   ├── _compute_fft(array)         ← Centred 2D FFT
+│   ├── _compute_ifft(fft_array)    ← Inverse centred 2D FFT
+│   ├── get_display_component()     ← Extract Mag/Phase/Real/Imag for display
+│   └── to_data_url()               ← uint8 array → base64 PNG data URL
+│
+├── backend_mixer.py                ← Part A backend
+│   ├── ImageFTProcessor            ← One image + its FFT; resize; component getters
+│   ├── ImageRegistry               ← UUID → ImageFTProcessor store
+│   └── MixerEngine                 ← Weighted IFFT mix; thread runner; abort logic
+│
+├── backend_emphasizer.py           ← Part B backend
+│   ├── EmphasizedImage             ← All 10 FT property operations
+│   │   ├── shift()
+│   │   ├── multiply_complex_exponential()
+│   │   ├── stretch()
+│   │   ├── mirror()
+│   │   ├── make_even_odd()
+│   │   ├── rotate()
+│   │   ├── differentiate()         ← Full spatial + frequency domain support
+│   │   ├── integrate()             ← Full spatial + frequency domain support
+│   │   ├── apply_window()
+│   │   └── apply_ft_repeat()
+│   ├── EmphasizerRegistry          ← UUID → EmphasizedImage store
+│   └── ActionDispatcher            ← Stateless string→method router
+│
+├── api.py                          ← Flask REST endpoints (no math)
+│   ├── GET  /                      ← Serve index.html
+│   ├── GET  /health                ← Connection check
+│   ├── POST /api/mixer/upload      ← Register image in mixer
+│   ├── POST /api/mixer/ft_component← Get FT display for a component
+│   ├── POST /api/mixer/mix         ← Run weighted IFFT mix
+│   ├── POST /api/mixer/resize      ← Unify sizes, return new thumbnails
+│   ├── POST /api/emphasizer/upload ← Register image in emphasizer
+│   ├── POST /api/emphasizer/ft     ← Get FT display
+│   ├── POST /api/emphasizer/apply  ← Apply an action, return 4-panel result
+│   └── POST /api/emphasizer/get_component ← Get one panel component view
+│
+└── index.html                      ← Single-page frontend
+    ├── BackendStatus               ← Connection polling, status pill, banner
+    ├── Backend                     ← HTTP bridge (all calls to FLASK_BASE:5000)
+    ├── MixerState + Mixer          ← Part A UI logic
+    └── EmpState + Emp              ← Part B UI logic
+```
+
+---
+
+## 🎯 OOP Design & Code Practices
+
+### Inheritance hierarchy
+
+```
+FTImageBase  (base.py)          ← ABC with all shared math
+    │
+    ├── ImageFTProcessor        ← Part A: one mixer image slot
+    └── EmphasizedImage         ← Part B: one emphasizer image
+```
+
+### Design principles applied
+
+| Principle | How it's applied |
+|-----------|-----------------|
+| **Encapsulation** | All math lives inside class methods — zero NumPy/SciPy in `api.py` |
+| **Inheritance** | `_compute_fft`, `_compute_ifft`, `get_display_component`, `to_data_url` inherited from base; never duplicated |
+| **Single Responsibility** | `api.py` only routes HTTP; `MixerEngine` only computes; `ImageRegistry` only stores |
+| **DRY (No repetition)** | The 5 shared helpers in `FTImageBase` serve both Part A and Part B without any code duplication |
+| **Strategy / Dispatcher** | `ActionDispatcher._ACTION_MAP` maps string names to method names — adding a new action requires only 2 lines |
+
+### Thread safety
+
+The mixer uses a `threading.Lock` around the abort/restart pattern and a `threading.Event` for cooperative cancellation. This prevents race conditions when the user requests a new mix before the previous one finishes.
+
+---
+
+## 📡 API Reference
+
+All endpoints expect and return JSON (except file uploads which use `multipart/form-data`).
+
+### Part A — Mixer
+
+| Method | Endpoint | Payload | Returns |
+|--------|----------|---------|---------|
+| POST | `/api/mixer/upload` | `multipart: image=<file>` | `{image_id, thumbnail, width, height}` |
+| POST | `/api/mixer/ft_component` | `{image_id, component}` | `{data_url}` |
+| POST | `/api/mixer/mix` | `{image_ids[], weights_a[], weights_b[], regions[], region_size, component_mode, resize_policy, keep_aspect, slowMode, delay}` | `{result_data_url, result_image_id}` |
+| POST | `/api/mixer/resize` | `{image_ids[], resize_policy, keep_aspect}` | `{results: {id: {width, height, thumbnail}}}` |
+
+### Part B — Emphasizer
+
+| Method | Endpoint | Payload | Returns |
+|--------|----------|---------|---------|
+| POST | `/api/emphasizer/upload` | `multipart: image=<file>` | `{image_id, thumbnail, width, height}` |
+| POST | `/api/emphasizer/ft` | `{image_id, component}` | `{data_url}` |
+| POST | `/api/emphasizer/apply` | `{image_id, action, domain, ft_repeat, params{}, stack_mode}` | `{spatial_original, spatial_result, freq_original, freq_result}` each with `{image_url, magnitude_url, phase_url, real_url, imaginary_url}` |
+| POST | `/api/emphasizer/get_component` | `{image_id, panel, component}` | `{data_url}` |
+
+### `component` values
+
+`magnitude` · `phase` · `real` · `imaginary` · `image`
+
+### `action` values
+
+`shift` · `complex_exp` · `stretch` · `mirror` · `even_odd` · `rotate` · `differentiate` · `integrate` · `window` · `ft_repeat`
+
+---
+
+<div align="center">
+
+Made with ♥ for Signal Processing Education
+
+**FourierLab** — *Seeing the invisible structure of images*
+
+</div>
