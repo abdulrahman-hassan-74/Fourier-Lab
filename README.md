@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="1674" height="501" alt="Image" src="https://github.com/user-attachments/assets/7ee5ed14-75eb-45c4-b99f-7adab628629b" />
+<img width="3744" height="1120" alt="Image" src="https://github.com/user-attachments/assets/7362da1e-71d6-4672-8622-a4ef15785cfc" />
 
 # FourierLab — Signal Processing Studio
 
