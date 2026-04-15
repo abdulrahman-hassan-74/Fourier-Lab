@@ -21,8 +21,8 @@ FourierLab is a comprehensive, educational web application designed to help user
 ## 🔭 Project Overview
 
 FourierLab is divided into two major educational workspaces:
-* **Part A: Magnitude/Phase Mixer (Team 1)** — Allows users to combine the structural data (Phase) of one image with the brightness/intensity data (Magnitude) of another.
-* **Part B: FT Properties Emphasizer (Team 2)** — Demonstrates 10 fundamental mathematical properties of the Fourier Transform, allowing users to apply transformations in either the spatial or frequency domains and observe the dual effects.
+* **Part A: Magnitude/Phase Mixer** — Allows users to combine the structural data (Phase) of one image with the brightness/intensity data (Magnitude) of another.
+* **Part B: FT Properties Emphasizer** — Demonstrates 10 fundamental mathematical properties of the Fourier Transform, allowing users to apply transformations in either the spatial or frequency domains and observe the dual effects.
 
 ---
 
