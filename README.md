@@ -623,7 +623,18 @@ All endpoints expect and return JSON (except file uploads which use `multipart/f
 
 <div align="center">
 
-Made with ♥ for Signal Processing Education
+---
+
+## 👥 Team
+
+| Name | GitHub |
+|---|---|
+| Abdullah Gamil | [@AbdullahGamil](https://github.com/AbdullahGamil) |
+| Abdulrahman Hassan | [@AbdulrahmanHassan](https://github.com/abdulrahman-hassan-74) |
+| Saga Sadek | [@SagaSadek](https://github.com/saga913) |
+| Alaa Essam | [@AlaaEssam](https://github.com/Alaa-Essam5) |
+
+---
 
 **FourierLab** — *Seeing the invisible structure of images*
 
