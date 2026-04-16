@@ -105,7 +105,7 @@ Each of the 4 image slots provides two side-by-side displays:
 
 **Double-click** any viewport to open a file browser and replace that image.
 
-> 📸 **[Screenshot: 4 image slots loaded with FT magnitude shown on the right panel of each]**
+<img width="1861" height="596" alt="Image" src="https://github.com/user-attachments/assets/ba70edfa-5316-4626-9276-b8b5b151563b" />
 
 ---
 
@@ -115,12 +115,12 @@ For each loaded image the backend computes the centred 2D FFT and exposes four d
 
 | Component | Math | Visual meaning |
 |-----------|------|----------------|
-| **Magnitude** | `log(1 + |F(u,v)|)` | Energy distribution across frequencies |
+| **Magnitude** | `log(1+\|F(u,v)\|)` | Energy distribution across frequencies |
 | **Phase** | `∠F(u,v)` mapped to [0, 255] | Phase structure — encodes spatial arrangement |
 | **Real** | `Re{F(u,v)}` normalized | Real part of the complex spectrum |
 | **Imaginary** | `Im{F(u,v)}` normalized | Imaginary part of the complex spectrum |
 
-> 📸 **[Screenshot: same image showing Magnitude / Phase / Real / Imaginary in the FT dropdown]**
+<img width="246" height="512" alt="Image" src="https://github.com/user-attachments/assets/bb945256-c085-4961-b553-34d7267f2dc3" /> <img width="246" height="512" alt="Image" src="https://github.com/user-attachments/assets/39f4ab64-3a60-4799-9905-38fa85d642ff" /> <img width="246" height="512" alt="Image" src="https://github.com/user-attachments/assets/bd648c81-e08e-4cc7-87c6-270b9d3aa7f3" /> <img width="246" height="512" alt="Image" src="https://github.com/user-attachments/assets/b1589ed8-06d7-4451-b85e-5c2a690ae43d" />
 
 ---
 
@@ -134,12 +134,15 @@ Two mixing modes are available:
 
 | Mode | Formula applied per image |
 |------|--------------------------|
-| **Magnitude + Phase** | `w·|F| · e^(j·∠F)` — weight scales magnitude; phase is taken as-is |
+| **Magnitude + Phase** | `w·\|F\| · e^(j·∠F)` — weight scales magnitude; phase is taken as-is |
 | **Real + Imaginary** | `w·Re{F} + j·w·Im{F}` — weight scales both real and imaginary parts |
 
 Each image slot has a **weight slider (0×–2×)** giving independent control.
 
-> 📸 **[Screenshot: weight sliders for each image, component mode selector, Mix & Apply button]**
+<img width="1010" height="650" alt="Image" src="https://github.com/user-attachments/assets/37e53e92-8611-4598-9f89-c4031532e517" /> 
+<div align="center">
+  <img width="850" height="531" alt="Image" src="https://github.com/user-attachments/assets/f0c3574f-b599-4832-8a37-45e8c8c20ce0" />
+</div>
 
 ---
 
