@@ -456,55 +456,90 @@ class EmphasizedImage(FTImageBase):
             fft_new = np.where(mask, fft_in / safe, 0.0)
             self._set_from_freq(fft_new)
 
-    # ─────────────────────────────────────────────────────────────
-    #  Action 9 — Window
-    # ─────────────────────────────────────────────────────────────
+
 
     def apply_window(self, window_type: str, width: int, height: int,
-                     center_x: int, center_y: int,
                      sigma: float = 50.0,
+                     stride: int = 1,
                      domain: str = 'spatial',
                      stack_mode: bool = False) -> None:
         """
-        Multiply by a 2-D window. In frequency mode, multiply the spectrum.
+        Convolve the image with a 2-D window kernel.
+        The kernel is anchored at the top-left (start of the image) rather than the center.
         """
         spatial_in = self._spatial_input(stack_mode)
         fft_in = self._freq_input(stack_mode)
 
         H, W = spatial_in.shape
-        x, y = np.arange(W), np.arange(H)
-        X, Y = np.meshgrid(x, y)
-        cx, cy = int(center_x), int(center_y)
-        half_w = max(width / 2, 1)
-        half_h = max(height / 2, 1)
+        stride = max(int(stride), 1)
+        # Clamp kernel to image size — scipy.ndimage.convolve crashes when
+        # kernel is larger than the input along any axis.
+        kh = max(1, min(int(height), H))
+        kw = max(1, min(int(width),  W))
+
+        # ── 1. Build pristine, perfectly centered window kernels ─────────────
+        # Instead of arbitrary center_x/y, we center the math to prevent distortion
+        x_k = np.arange(kw) - (kw - 1) / 2.0
+        y_k = np.arange(kh) - (kh - 1) / 2.0
+        Xk, Yk = np.meshgrid(x_k, y_k)
 
         if window_type == 'rectangular':
-            win = ((np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h)).astype(float)
+            # A rectangular window over the defined w/h is just 1s
+            kernel = np.ones((kh, kw), dtype=float)
 
         elif window_type == 'gaussian':
             sig = max(float(sigma), 1.0)
-            win = np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * sig ** 2))
+            kernel = np.exp(-(Xk ** 2 + Yk ** 2) / (2 * sig ** 2))
 
         elif window_type == 'hamming':
-            nx = np.clip((X - cx + half_w) / (2 * half_w), 0, 1)
-            ny = np.clip((Y - cy + half_h) / (2 * half_h), 0, 1)
-            wx = 0.54 - 0.46 * np.cos(2 * np.pi * nx)
-            wy = 0.54 - 0.46 * np.cos(2 * np.pi * ny)
-            mask = (np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h)
-            win = np.where(mask, wx * wy, 0.0)
+            nx = (Xk + (kw - 1) / 2.0) / (kw - 1) if kw > 1 else 0.5
+            ny = (Yk + (kh - 1) / 2.0) / (kh - 1) if kh > 1 else 0.5
+            kernel = (0.54 - 0.46 * np.cos(2 * np.pi * nx)) * \
+                     (0.54 - 0.46 * np.cos(2 * np.pi * ny))
 
         else:  # hanning
-            nx = np.clip((X - cx + half_w) / (2 * half_w), 0, 1)
-            ny = np.clip((Y - cy + half_h) / (2 * half_h), 0, 1)
-            wx = 0.5 * (1 - np.cos(2 * np.pi * nx))
-            wy = 0.5 * (1 - np.cos(2 * np.pi * ny))
-            mask = (np.abs(X - cx) <= half_w) & (np.abs(Y - cy) <= half_h)
-            win = np.where(mask, wx * wy, 0.0)
+            nx = (Xk + (kw - 1) / 2.0) / (kw - 1) if kw > 1 else 0.5
+            ny = (Yk + (kh - 1) / 2.0) / (kh - 1) if kh > 1 else 0.5
+            kernel = (0.5 * (1 - np.cos(2 * np.pi * nx))) * \
+                     (0.5 * (1 - np.cos(2 * np.pi * ny)))
+
+        # Normalize kernel so that the convolution preserves image intensity.
+        # Without this, a large rectangular kernel multiplies the image by kh*kw.
+        k_sum = kernel.sum()
+        if k_sum > 0:
+            kernel = kernel / k_sum
+
+        # ── 2. Anchor convolution to the top-left ────────────────────────────
+        # scipy origin shifts the kernel center by that many pixels.
+        # To anchor top-left we need origin = -(ksize // 2).
+        # For even kernels scipy requires |origin| <= (ksize-1)//2, so clamp.
+        origin_y = -(kh // 2)
+        origin_x = -(kw // 2)
+        # Clamp to the allowed range scipy enforces
+        origin_y = max(origin_y, -((kh - 1) // 2))
+        origin_x = max(origin_x, -((kw - 1) // 2))
+
+        def _strided_convolve(data: np.ndarray) -> np.ndarray:
+            # We use 'convolve' instead of 'correlate' for correct math
+            full = ndimage.convolve(data, kernel, mode='constant', cval=0.0, origin=(origin_y, origin_x))
+
+            if stride == 1:
+                return full
+
+            # Keep only every stride-th sample; all other pixels become 0
+            mask = np.zeros_like(full)
+            mask[::stride, ::stride] = 1
+            return full * mask
 
         if domain == 'spatial':
-            self._set_from_spatial((spatial_in * win).astype(np.complex128))
+            out = _strided_convolve(spatial_in.real)
+            self._set_from_spatial(out.astype(np.complex128))
         else:
-            self._set_from_freq((fft_in * win).astype(np.complex128))
+            # ndimage.convolve does not support complex dtypes natively;
+            # convolve real and imaginary parts independently.
+            out_r = _strided_convolve(np.asarray(fft_in.real, dtype=float))
+            out_i = _strided_convolve(np.asarray(fft_in.imag, dtype=float))
+            self._set_from_freq((out_r + 1j * out_i).astype(np.complex128))
 
     # ─────────────────────────────────────────────────────────────
     #  Action 10 — Repeated Fourier Transform
@@ -659,11 +694,10 @@ class ActionDispatcher:
     def _dispatch_window(self, img: EmphasizedImage, domain: str, p: dict, stack_mode: bool):
         img.apply_window(
             str(p.get('windowType', 'rectangular')),
-            int(p.get('windowWidth', 256)),
-            int(p.get('windowHeight', 256)),
-            int(p.get('windowCX', 128)),
-            int(p.get('windowCY', 128)),
-            float(p.get('windowSigma', 50.0)),
+            max(1, int(p.get('windowWidth',  64))),
+            max(1, int(p.get('windowHeight', 64))),
+            max(1.0, float(p.get('windowSigma', 20.0))),
+            max(1, int(p.get('windowStride', 1))),
             domain, stack_mode=stack_mode
         )
 

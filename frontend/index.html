@@ -600,8 +600,8 @@ input[type=range] {
   font-size:13px; color:var(--text);
   box-shadow:0 8px 32px rgba(0,0,0,.5);
   animation:slideIn .2s ease;
-  display:flex; align-items:center; gap:8px; max-width:340px;
-  pointer-events:all;
+  display:flex; align-items:flex-start; gap:8px; max-width:420px;
+  pointer-events:all; word-break:break-word;
 }
 .toast.ok  { border-color:rgba(52,211,153,.5); border-left:3px solid var(--green) }
 .toast.err { border-color:rgba(248,113,113,.5); border-left:3px solid var(--red) }
@@ -1259,35 +1259,29 @@ canvas { image-rendering:crisp-edges }
         </div>
         <div class="prow" id="sigmaRow">
           <label>Sigma (σ)</label>
-          <input type="range" min="1" max="250" value="50" id="winSigma"
+          <input type="range" min="1" max="250" value="20" id="winSigma"
                  oninput="document.getElementById('winSigmaV').textContent=this.value; Emp.p.windowSigma=+this.value">
-          <span class="pval" id="winSigmaV">50</span>
+          <span class="pval" id="winSigmaV">20</span>
         </div>
         <div class="prow">
-          <label>Width (px)</label>
-          <input type="range" min="10" max="512" value="256" id="winW"
+          <label>Kernel Width (px)</label>
+          <input type="range" min="2" max="256" value="64" id="winW"
                  oninput="document.getElementById('winWv').textContent=this.value; Emp.p.windowWidth=+this.value">
-          <span class="pval" id="winWv">256</span>
+          <span class="pval" id="winWv">64</span>
         </div>
         <div class="prow">
-          <label>Height (px)</label>
-          <input type="range" min="10" max="512" value="256" id="winH"
+          <label>Kernel Height (px)</label>
+          <input type="range" min="2" max="256" value="64" id="winH"
                  oninput="document.getElementById('winHv').textContent=this.value; Emp.p.windowHeight=+this.value">
-          <span class="pval" id="winHv">256</span>
+          <span class="pval" id="winHv">64</span>
         </div>
         <div class="prow">
-          <label>Center X</label>
-          <input type="range" min="0" max="512" value="128" id="winCX"
-                 oninput="document.getElementById('winCXv').textContent=this.value; Emp.p.windowCX=+this.value">
-          <span class="pval" id="winCXv">128</span>
+          <label>Stride (step px)</label>
+          <input type="range" min="1" max="64" value="1" id="winStride"
+                 oninput="document.getElementById('winStrideV').textContent=this.value; Emp.p.windowStride=+this.value">
+          <span class="pval" id="winStrideV">1</span>
         </div>
-        <div class="prow">
-          <label>Center Y</label>
-          <input type="range" min="0" max="512" value="128" id="winCY"
-                 oninput="document.getElementById('winCYv').textContent=this.value; Emp.p.windowCY=+this.value">
-          <span class="pval" id="winCYv">128</span>
-        </div>
-        <div class="pnote">Reduces spectral leakage — Hanning/Hamming better than Rect</div>
+        <div class="pnote">Kernel slides across the image like a convolution. Stride=1 → dense. Stride=N → response sampled every N px. Center X/Y = anchor point inside the kernel (width/2, height/2 = true center).</div>
       </div>
 
       <!-- 10. FT Repeat -->
@@ -1428,33 +1422,66 @@ const Backend = {
   setSlowMode(v)  { this._slow  = v },
   setDelay(v)     { this._delay = v },
 
-  async post(ep, body) {
-    const res = await fetch(`${API_BASE}/api/${ep}`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ...body, slowMode:this._slow, delay:this._delay }),
-    });
-    if (!res.ok) {
-      const err = await res.text();
-      throw new Error(`${ep} → ${res.status}: ${err}`);
+  // Parse Flask error responses — Flask returns {"error": "..."} JSON on failure.
+  // Falls back to raw text if the body is not JSON.
+  async _parseError(res, label) {
+    let body = '';
+    try {
+      const j = await res.clone().json();
+      body = j.error || JSON.stringify(j);
+    } catch {
+      body = await res.text();
     }
-    return res.json();
+    throw new Error(`[${label}] ${body || `HTTP ${res.status}`}`);
+  },
+
+  async post(ep, body) {
+    let res;
+    try {
+      res = await fetch(`${API_BASE}/api/${ep}`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ ...body, slowMode:this._slow, delay:this._delay }),
+      });
+    } catch (netErr) {
+      throw new Error(`Cannot reach backend — is api.py running? (${netErr.message})`);
+    }
+    if (!res.ok) await this._parseError(res, ep);
+    const json = await res.json();
+    // Flask may return 200 but still include an "error" field in some paths
+    if (json.error) throw new Error(`[${ep}] ${json.error}`);
+    return json;
   },
 
   async upload(ep, file) {
     const fd = new FormData(); fd.append('image', file);
-    const res = await fetch(`${API_BASE}/api/${ep}`, { method:'POST', body: fd });
-    if (!res.ok) throw new Error(`upload ${ep} → ${res.status}`);
-    return res.json();
+    let res;
+    try {
+      res = await fetch(`${API_BASE}/api/${ep}`, { method:'POST', body: fd });
+    } catch (netErr) {
+      throw new Error(`Cannot reach backend — is api.py running? (${netErr.message})`);
+    }
+    if (!res.ok) await this._parseError(res, ep);
+    const json = await res.json();
+    if (json.error) throw new Error(`[${ep}] ${json.error}`);
+    return json;
   },
 
   async mixPost(body, signal) {
-    const res = await fetch(`${API_BASE}/api/mixer/mix`, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ ...body, slowMode:this._slow, delay:this._delay }),
-      signal,
-    });
-    if (!res.ok) throw new Error(`mix → ${res.status}: ${await res.text()}`);
-    return res.json();
+    let res;
+    try {
+      res = await fetch(`${API_BASE}/api/mixer/mix`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ ...body, slowMode:this._slow, delay:this._delay }),
+        signal,
+      });
+    } catch (netErr) {
+      if (netErr.name === 'AbortError') throw netErr;
+      throw new Error(`Cannot reach backend — is api.py running? (${netErr.message})`);
+    }
+    if (!res.ok) await this._parseError(res, 'mix');
+    const json = await res.json();
+    if (json.error) throw new Error(`[mix] ${json.error}`);
+    return json;
   },
 
   // Check if the Flask backend is reachable
@@ -1469,7 +1496,9 @@ const Backend = {
 // ══════════════════════════════════════════════════════════
 //  Toast
 // ══════════════════════════════════════════════════════════
-function toast(msg, type='inf', ms=3200) {
+function toast(msg, type='inf', ms) {
+  // Errors stay visible longer so users can read them
+  if (ms === undefined) ms = (type === 'err') ? 6000 : 3200;
   const wrap = document.getElementById('toastWrap');
   const el   = document.createElement('div');
   el.className = `toast ${type}`;
@@ -1980,8 +2009,8 @@ const Emp = {
     symmetry:'even',
     rotateAngle:0, expandCanvas:true,
     diffDir:'x', intDir:'x',
-    windowType:'rectangular', windowSigma:50,
-    windowWidth:256, windowHeight:256, windowCX:128, windowCY:128,
+    windowType:'rectangular', windowSigma:20,
+    windowWidth:64, windowHeight:64, windowCX:32, windowCY:32, windowStride:1,
     ftRepeatCount:1,
   },
   ftRepeat: 1,
@@ -2134,6 +2163,11 @@ const Emp = {
     if (!EmpState.imageId) { toast('Open an image first', 'err'); return }
     if (EmpState.abort) EmpState.abort.abort();
     EmpState.abort = new AbortController();
+
+    // Disable Apply button for the duration of the request
+    const applyBtn = document.querySelector('.sidebar-actions .btn-prim');
+    if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '⏳ Applying…'; }
+
     const payload = {
       image_id:   EmpState.imageId,
       action:     EmpState.action,
@@ -2160,7 +2194,10 @@ const Emp = {
       toast(`Applied: ${EmpState.action}${stepInfo} ✓`, 'ok');
     } catch(ex) {
       if (ex.name !== 'AbortError') toast(`Error: ${ex.message}`, 'err');
-    } finally { EmpState.abort = null }
+    } finally {
+      EmpState.abort = null;
+      if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = '▶ Apply'; }
+    }
   },
 
   async _renderAll(res) {

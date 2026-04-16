@@ -50,6 +50,32 @@ class FTImageBase(ABC):
         return ((arr - mn) / (mx - mn) * 255).astype(np.uint8)
 
     @staticmethod
+    def _normalize_symmetric(arr: np.ndarray) -> np.ndarray:
+        """
+        Symmetrically normalise a signed real array to uint8 [0, 255]
+        with zero always mapping to 128.
+
+        This is required for FFT real/imaginary components which are
+        distributed around zero with large positive AND negative values.
+        A plain min-max stretch (_normalize) collapses the distribution
+        because a handful of extreme outlier values dominate abs_max,
+        compressing the rest of the data into a flat uniform grey.
+
+        Fix: clip to the 99th percentile of absolute values before
+        scaling so the visible contrast range is not wasted on rare
+        extremes.
+
+        Mapping:  -clip_max → 0 | 0 → 128 | +clip_max → 255
+        """
+        arr = arr.astype(float)
+        clip_max = np.percentile(np.abs(arr), 99)
+        if clip_max == 0:
+            return np.full(arr.shape, 128, dtype=np.uint8)
+        arr_clipped = np.clip(arr, -clip_max, clip_max)
+        normalised = (arr_clipped / clip_max + 1.0) * 127.5
+        return np.clip(normalised, 0, 255).astype(np.uint8)
+
+    @staticmethod
     def _compute_fft(array: np.ndarray) -> np.ndarray:
         """
         Compute the centred 2-D FFT.
@@ -91,9 +117,9 @@ class FTImageBase(ABC):
             phase = np.angle(array)          # [-π, π]
             return ((phase + np.pi) / (2 * np.pi) * 255).astype(np.uint8)
         if component == 'real':
-            return self._normalize(array.real)
+            return self._normalize_symmetric(array.real)
         if component == 'imaginary':
-            return self._normalize(array.imag)
+            return self._normalize_symmetric(array.imag)
         # default / 'image'
         return self._normalize(np.abs(array.real))
 
