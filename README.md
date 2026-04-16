@@ -120,8 +120,9 @@ For each loaded image the backend computes the centred 2D FFT and exposes four d
 | **Real** | `Re{F(u,v)}` normalized | Real part of the complex spectrum |
 | **Imaginary** | `Im{F(u,v)}` normalized | Imaginary part of the complex spectrum |
 
-<img width="245" height="512" alt="Image" src="https://github.com/user-attachments/assets/bb945256-c085-4961-b553-34d7267f2dc3" /> <img width="245" height="512" alt="Image" src="https://github.com/user-attachments/assets/39f4ab64-3a60-4799-9905-38fa85d642ff" /> <img width="245" height="512" alt="Image" src="https://github.com/user-attachments/assets/bd648c81-e08e-4cc7-87c6-270b9d3aa7f3" /> <img width="245" height="512" alt="Image" src="https://github.com/user-attachments/assets/b1589ed8-06d7-4451-b85e-5c2a690ae43d" />
-
+<div align="center">
+<img width="240" height="512" alt="Image" src="https://github.com/user-attachments/assets/bb945256-c085-4961-b553-34d7267f2dc3" /> <img width="240" height="512" alt="Image" src="https://github.com/user-attachments/assets/39f4ab64-3a60-4799-9905-38fa85d642ff" /> <img width="240" height="512" alt="Image" src="https://github.com/user-attachments/assets/bd648c81-e08e-4cc7-87c6-270b9d3aa7f3" /> <img width="240" height="512" alt="Image" src="https://github.com/user-attachments/assets/b1589ed8-06d7-4451-b85e-5c2a690ae43d" />
+</div>
 ---
 
 ### Components Mixer
