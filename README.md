@@ -120,9 +120,8 @@ For each loaded image the backend computes the centred 2D FFT and exposes four d
 | **Real** | `Re{F(u,v)}` normalized | Real part of the complex spectrum |
 | **Imaginary** | `Im{F(u,v)}` normalized | Imaginary part of the complex spectrum |
 
-<div align="center">
-<img width="235" height="512" alt="Image" src="https://github.com/user-attachments/assets/bb945256-c085-4961-b553-34d7267f2dc3" /> <img width="235" height="512" alt="Image" src="https://github.com/user-attachments/assets/39f4ab64-3a60-4799-9905-38fa85d642ff" /> <img width="235" height="512" alt="Image" src="https://github.com/user-attachments/assets/bd648c81-e08e-4cc7-87c6-270b9d3aa7f3" /> <img width="235" height="512" alt="Image" src="https://github.com/user-attachments/assets/b1589ed8-06d7-4451-b85e-5c2a690ae43d" />
-</div>
+<img width="3030" height="840" alt="Image" src="https://github.com/user-attachments/assets/3bf473e9-40c7-4ddf-9d79-f999e701b647" />
+
 ---
 
 ### Components Mixer
@@ -160,7 +159,9 @@ For each image you can choose which part of the frequency spectrum to include in
 - A **single region-size slider (5%–95%)** applies the same rectangle size to all 4 images simultaneously — ensuring unified regions as required.
 - The overlay updates in real-time as you drag the slider.
 
-> 📸 **[Screenshot: inner region selected on one image, outer on another — overlays visible on FT panels]**
+<div align="center">
+<img width="1231" height="667" alt="Image" src="https://github.com/user-attachments/assets/c0fe4dde-0fc3-4220-86da-87f858a90671" />
+</div>
 
 ---
 
@@ -189,16 +190,18 @@ User clicks "Mix & Apply"
 
 A **progress bar** animates from 0% → 50% → 100% during the operation and auto-hides on completion.
 
-> 📸 **[Screenshot: progress bar active during a mix, Cancel button highlighted]**
-
+<div align="center">
+<img width="1907" height="190" alt="Image" src="https://github.com/user-attachments/assets/ae750681-1062-486c-b144-c0ca7c8095f5" />
+</div>
 ---
 
 ### Output Ports
 
 Mix results can be sent to one of **two output viewports** (Port 1 or Port 2). Click the port selector in the toolbar to choose the active destination before mixing. Each output port also has a component dropdown to view the result's FT.
 
-> 📸 **[Screenshot: two output ports side by side, one showing the mixed result, port 1 highlighted as active]**
-
+<div align="center">
+<img width="1867" height="536" alt="Image" src="https://github.com/user-attachments/assets/7f5c27f2-ebae-488b-89c1-6b6ee1198b25" />
+</div>
 ---
 
 ### Brightness / Contrast
@@ -633,7 +636,7 @@ All endpoints expect and return JSON (except file uploads which use `multipart/f
 
 | Name | GitHub |
 |---|---|
-| Abdullah Gamil | [@AbdullahGamil](https://github.com/AbdullahGamil) |
+| Abdullah Gamil | [@AbdullahGamil](https://github.com/AbdullahGamil05) |
 | Abdulrahman Hassan | [@AbdulrahmanHassan](https://github.com/abdulrahman-hassan-74) |
 | Saga Sadek | [@SagaSadek](https://github.com/saga913) |
 | Alaa Essam | [@AlaaEssam](https://github.com/Alaa-Essam5) |
