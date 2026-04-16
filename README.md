@@ -139,9 +139,11 @@ Two mixing modes are available:
 
 Each image slot has a **weight slider (0×–2×)** giving independent control.
 
-<img width="1000" height="600" alt="Image" src="https://github.com/user-attachments/assets/37e53e92-8611-4598-9f89-c4031532e517" /> 
 <div align="center">
-  <img width="800" height="500" alt="Image" src="https://github.com/user-attachments/assets/f0c3574f-b599-4832-8a37-45e8c8c20ce0" />
+<img width="850" height="550" alt="Image" src="https://github.com/user-attachments/assets/37e53e92-8611-4598-9f89-c4031532e517" /> 
+</div>
+<div align="center">
+  <img width="700" height="500" alt="Image" src="https://github.com/user-attachments/assets/f0c3574f-b599-4832-8a37-45e8c8c20ce0" />
 </div>
 
 ---
@@ -160,7 +162,7 @@ For each image you can choose which part of the frequency spectrum to include in
 - The overlay updates in real-time as you drag the slider.
 
 <div align="center">
-<img width="1231" height="600" alt="Image" src="https://github.com/user-attachments/assets/c0fe4dde-0fc3-4220-86da-87f858a90671" />
+<img width="1150" height="500" alt="Image" src="https://github.com/user-attachments/assets/c0fe4dde-0fc3-4220-86da-87f858a90671" />
 </div>
 
 ---
