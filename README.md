@@ -234,7 +234,7 @@ Every action (except Even/Odd and FT Repeat) can be applied in either domain:
 
 This duality illustrates that operations in one domain have corresponding dual effects in the other — the mathematical backbone of FT theory.
 
-> 📸 **[Screenshot: domain toggle switch in the toolbar, showing frequency domain selected]**
+<img width="388" height="873" alt="Image" src="https://github.com/user-attachments/assets/da7fc086-42d5-4519-b2ee-cde7b045bc9a" />
 
 ---
 
@@ -251,7 +251,7 @@ When frequency domain mode is toggled, labels swap to reflect that the action is
 
 Each panel has its own component selector: **Image · Magnitude · Phase · Real · Imaginary**.
 
-> 📸 **[Screenshot: all 4 panels populated after applying an action, with component dropdowns visible]**
+<img width="1536" height="711" alt="Image" src="https://github.com/user-attachments/assets/a4fbc779-0efd-4a85-9d9f-39e013c210e6" />
 
 ---
 
@@ -269,7 +269,8 @@ A spatial shift multiplies the spectrum by a linear phase ramp — **the magnitu
 
 **Controls:** Horizontal Shift slider (−256 to +256 px) · Vertical Shift slider (−256 to +256 px)
 
-> 📸 **[Screenshot: shift action applied, showing the shifted image in spatial result and unchanged magnitude in frequency result]**
+<img width="1908" height="872" alt="Image" src="https://github.com/user-attachments/assets/21ba4757-9284-46bc-b0ec-49ac04277b02" />
+
 
 ---
 
@@ -285,7 +286,7 @@ $$g(x, y) = f(x, y) \cdot e^{j2\pi\left(\frac{u_0 x}{W} + \frac{v_0 y}{H}\right)
 
 **Controls:** Frequency u₀ slider (horizontal, −128 to +128) · Frequency v₀ slider (vertical, −128 to +128)
 
-> 📸 **[Screenshot: complex exponential applied, showing the shifted DC peak in the frequency result panel]**
+<img width="1898" height="795" alt="Image" src="https://github.com/user-attachments/assets/5404389f-419e-4f84-9796-ddef28e399ff" />
 
 ---
 
@@ -303,7 +304,7 @@ Stretching spatially **compresses** the spectrum and vice versa. The result is p
 
 **Controls:** Horizontal Factor slider (0.1×–5×) · Vertical Factor slider (0.1×–5×)
 
-> 📸 **[Screenshot: image stretched 2× horizontally, frequency spectrum compressed 2× horizontally in response]**
+<img width="1897" height="797" alt="Image" src="https://github.com/user-attachments/assets/ea16c1d4-cb16-4c95-87fe-aca2fab0cd2f" />
 
 ---
 
