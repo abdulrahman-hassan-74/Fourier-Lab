@@ -341,7 +341,9 @@ Decomposes the image into its **even** or **odd** symmetric component around the
 
 **Controls:** Symmetry type selector — Even / Odd
 
-> 📸 **[Screenshot: Even symmetry applied — imaginary panel of frequency result shows all-black (zero)]**
+<img width="1906" height="864" alt="Image" src="https://github.com/user-attachments/assets/6b42a06b-ac35-4cb2-8d52-8a775028644c" />
+
+<img width="1905" height="817" alt="Image" src="https://github.com/user-attachments/assets/cc6d2473-d3f4-453f-ba0a-39fdae7e6480" />
 
 ---
 
@@ -359,7 +361,7 @@ $$f(x, y) \text{ rotated by } \theta \xleftrightarrow{\mathcal{F}} F(u, v) \text
 
 **Controls:** Rotation Angle slider (0°–360°) · Expand Canvas to Fit toggle
 
-> 📸 **[Screenshot: 45° rotation applied — spatial and frequency panels both rotated by 45°]**
+<img width="1905" height="798" alt="Image" src="https://github.com/user-attachments/assets/fc6516c6-715e-4d47-9e44-bbda2ed10463" />
 
 ---
 
@@ -385,7 +387,8 @@ $$\frac{\partial f}{\partial y} \xleftrightarrow{\mathcal{F}} j \cdot 2\pi v \cd
 
 **Controls:** Direction selector — ∂/∂x · ∂/∂y · |∇| Gradient
 
-> 📸 **[Screenshot: horizontal differentiation applied — vertical edges highlighted in spatial result, low frequencies suppressed in FT result]**
+<img width="1902" height="804" alt="Image" src="https://github.com/user-attachments/assets/69228fe8-3721-4699-9067-27a1beaf7925" />
+
 
 ---
 
@@ -432,7 +435,7 @@ Multiplies the image by a 2D window function to reduce spectral leakage. All win
 
 **Frequency domain:** Window applied directly to the spectrum — multiplying the spectrum by a window modifies the spatial image via convolution with the window's FT.
 
-> 📸 **[Screenshot: Gaussian window applied — image vignetted in spatial result, corresponding convolution effect in FT]**
+<img width="1910" height="871" alt="Image" src="https://github.com/user-attachments/assets/016f4af1-657a-40ba-b901-25562d4aabb4" />
 
 ---
 
@@ -452,7 +455,7 @@ This uses raw `np.fft.fft2` without `fftshift` in the chain — `fftshift` is di
 
 **Controls:** Number of FFT Applications N (1–12)
 
-> 📸 **[Screenshot: N=2 applied — time-reversed (flipped) image in spatial result panel]**
+<img width="1903" height="800" alt="Image" src="https://github.com/user-attachments/assets/a2f521ae-0263-4933-9b61-c5561f20fb89" />
 
 ---
 
