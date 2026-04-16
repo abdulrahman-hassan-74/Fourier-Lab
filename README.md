@@ -638,7 +638,7 @@ All endpoints expect and return JSON (except file uploads which use `multipart/f
 
 | Name | GitHub |
 |---|---|
-| Abdullah Gamil | [@AbdullahGamil](https://github.com/AbdullahGamil05) |
+| Abdullah Gamil | [@AbdullahGamil05](https://github.com/AbdullahGamil05) |
 | Abdulrahman Hassan | [@AbdulrahmanHassan](https://github.com/abdulrahman-hassan-74) |
 | Saga Sadek | [@SagaSadek](https://github.com/saga913) |
 | Alaa Essam | [@AlaaEssam](https://github.com/Alaa-Essam5) |
